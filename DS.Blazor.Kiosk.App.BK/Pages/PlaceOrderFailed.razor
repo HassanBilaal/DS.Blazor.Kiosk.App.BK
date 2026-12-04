@@ -1,0 +1,61 @@
+﻿@page "/PlaceOrderFailed"
+
+@inject TranslationService TranslationService
+@inject SettingsService SettingsService
+@inject NavigationManager NavigationManager
+@inject AppParamService AppParamService
+
+<PageTitle>Place Order Failed</PageTitle>
+
+<section class="place-order">
+    <img src="Images/bk/logo_bk.svg" class="logo-default" />
+    <h2 class="text-danger">@TranslationService["PlaceOrder.ttlFailed"]</h2>
+
+    <div class="order-number">
+        @if (vIsPaymentEnabled)
+        {
+            <h3 class="h4">@TranslationService["PlaceOrder.lblPaymentChargedFailed"]</h3>
+        }
+        else
+        {
+            <h3 class="h4">@TranslationService["PlaceOrder.lblFailed"]</h3>
+        }
+        <p class="text-danger mt-3">@ErrorMessage</p>
+    </div>
+    
+    <div class="d-flex gap-3">
+        <NavLink href="@($"PlaceOrder/{oSettings["App.Order.POSType"].GetValue<int>()}")" class="btn btn-primary">@TranslationService["Button.Retry"]</NavLink>
+        @if (AppParamService.vIsEmbeded && vIsPaymentEnabled && oSettings["App.Print"].GetValue<bool>())
+        {
+            <NavLink href="PrintProofOfPayment" class="btn btn-primary">@TranslationService["Button.PrintProofOfPayment"]</NavLink>
+        }
+        <NavLink href="@Utility.GetClientHomeURL(AppParamService.vClientID)" class="btn btn-outline-primary">@TranslationService["Button.StartOver"]</NavLink>
+    </div>
+
+</section>
+
+@code {
+
+    private string ErrorMessage { get; set; }
+
+    JsonObject oSettings;
+    bool vIsPaymentEnabled;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            oSettings = SettingsService.GetSettings();
+            vIsPaymentEnabled = oSettings["Payment"].GetValue<bool>();
+
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            ErrorMessage = Utility.GetQueryStringValue(NavigationManager.Uri, "Message");
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+}

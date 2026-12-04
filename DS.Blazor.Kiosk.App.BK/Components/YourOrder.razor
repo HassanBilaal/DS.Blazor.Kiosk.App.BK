@@ -1,0 +1,139 @@
+﻿@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject TranslationService TranslationService
+@inject IJSRuntime JSRuntime
+
+<div class="your-order-info @(vIsYourOrderShown ? "expanded":"")" @onclick="() => vIsYourOrderShown = !vIsYourOrderShown">
+    <div class="your-order-count">
+        <img src="images/bk/icon-your-order.png" />
+        @(vBasketItemCount > 0 ? "Items" :"No item")
+        <span class="items">@vBasketItemCount</span>
+    </div>
+    <h4>@TranslationService["Menu.ttlYourOrder"]</h4>
+</div>
+
+<div class="your-order @(vIsYourOrderShown ? "expanded":"")">
+
+    <button class="btn btn-outline-secondary" type="button" @onclick="() => vIsYourOrderShown = !vIsYourOrderShown">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z"></path></svg>
+        @TranslationService["Button.Cancel"]
+    </button>
+
+    <div class="your-order-list">
+        @if(vBasketItemCount > 0)
+        {
+            @foreach (JsonObject oItem in oBasket["Basket"]["Items"].AsArray())
+            {
+                int vItemQty = oItem["Quantity"].GetValue<int>();
+                int vItemID = oItem["ItemID"].GetValue<int>();
+                string vItemLocalID = oItem["LocalID"].GetValue<string>();
+
+                bool vIsUpSell = oItem["NodeType"].GetValue<int>() == 10;
+                bool vHasCondiments = oItem["AddOns"].AsArray().Count > 0;
+
+                <div class="card card-your-order-item">
+                    <div class="your-order-item-detail">
+                        <div class="image-container">
+                            <img src="@oItem["ImageUrl"]" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
+                        </div>
+                        <div class="detail">
+                            <div>
+                                @* <h3>@vItemQty x @oItem["ItemName"]</h3> *@
+                                <h3>@vItemQty x @oItem["ItemDescription"]</h3>
+                                <ul>
+                                    @if (oItem["AddOns"].AsArray().Count > 0)
+                                    {
+                                        @foreach (JsonObject oAddon in oItem["AddOns"].AsArray())
+                                        {
+                                            <li>@oAddon["ItemName"]</li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+
+                            @if (vHasCondiments)
+                            {
+                                <button type="button" class="btn btn-outline-primary ms-2 btn-sm" @onclick="() => HandleChangeItem(vIsUpSell, vItemID, vItemLocalID)">@TranslationService["Button.Change"]</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="your-order-item-actions">
+                        <QuantityCounter Quantity="@vItemQty" ItemLocalID="@vItemLocalID" OnChangeQuantity="@HandleChangeItemQuantity" />
+                        <h6>@vCurrencySymbol @(oItem["Total"].GetValue<double>().ToString("F2"))</h6>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="your-order-total mt-3">
+        <h2>@TranslationService["Menu.ttlTotal"]</h2>
+        @* <h6>@vCurrencySymbol @(Convert.ToDecimal(oBasket["Basket"]["GrandTotal"].ToString()).ToString("F2"))</h6> *@
+        <h6>@vCurrencySymbol @(oBasket["Total"].GetValue<double>().ToString("F2"))</h6>
+    </div>
+
+</div>
+
+@code {
+
+    [Parameter] public EventCallback<(bool, int, string)> OnChange { get; set; }
+
+    public bool vIsYourOrderShown = false;
+    public JsonObject oSettings;
+    public JsonObject oBasket;
+    private int vBasketItemCount = 0;
+    private string vCurrencySymbol;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        oSettings = SettingsService.GetSettings();
+        vCurrencySymbol = oSettings["App.CurrencySymbol"]?.ToString() ?? "";
+        BasketService.OnBasketChanged += OnBasketChanged;
+        LoadBasketAsync();
+    }
+
+    private void OnBasketChanged()
+    {
+        LoadBasketAsync();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadBasketAsync()
+    {
+        oBasket = BasketService.GetBasket();
+        vBasketItemCount = oBasket["Basket"]["Items"].AsArray().Count;
+    }
+
+    private async Task HandleChangeItemQuantity((int pQuantity, string pItemLocalID) eventArgs)
+    {
+        try
+        {
+            await BasketService.UpdateItemQuantityAsync(eventArgs.pQuantity, eventArgs.pItemLocalID);
+            oBasket = BasketService.GetBasket();
+            LoadBasketAsync();
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public void Dispose()
+    {
+        BasketService.OnBasketChanged -= OnBasketChanged;
+    }
+
+    private async Task HandleChangeItem(bool IsUpSell, int ItemID, string LocalItemID)
+    {
+        try
+        {
+            await OnChange.InvokeAsync((IsUpSell, ItemID, LocalItemID));
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+}

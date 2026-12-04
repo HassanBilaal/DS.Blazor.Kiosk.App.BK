@@ -1,0 +1,61 @@
+﻿@page "/FiscalInvoiceGenerate"
+
+@using Microsoft.AspNetCore.Components
+@inject TranslationService TranslationService
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject AppParamService AppParamService
+@inject NavigationManager NavigationManager
+@inject FiscalizeMRAService FiscalizeMRAService
+@inject PrintService PrintService
+
+
+<PageTitle>Fiscal Invoice Generate</PageTitle>
+
+
+<div class="loader-container">
+    <h2>@TranslationService["Loader.ttlPleaseWait"]<span class="text-secondary">...</span></h2>
+    <img src="images/bk/loader.svg" />
+    <h3>@TranslationService["Fiscalization.lblInvoiceSTD"]</h3>
+</div>
+
+
+@code {
+
+    private bool vIsInvoiceRefunded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // string vFiscalInvoiceResponse = await FiscalizeMRAService.StandardInvoice();
+            // JsonObject oFiscalizationResponse = JsonNode.Parse(vFiscalInvoiceResponse)!.AsObject();
+            // JsonArray oFiscalOutputs = oFiscalizationResponse?["fiscalOutputs"]?["output"]?.AsArray();
+            // AppParamService.vFiscalBillNo = oFiscalOutputs?.OfType<JsonObject>().FirstOrDefault(o => o?["name"]?.ToString() == "APPROVED_FISCAL_BILL_NO")?["value"]?.ToString();
+            // AppParamService.vFiscalQRCode = oFiscalOutputs?.OfType<JsonObject>().FirstOrDefault(o => o?["name"]?.ToString() == "BASE64_TO_IMAGE")?["value"]?.ToString();
+            //await BasketService.SaveFiscalizationResponseAsync(vFiscalInvoiceResponse, 0);
+
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            
+            await FiscalizeMRAService.Fiscalize(0);
+            AppParamService.vIsFiscalInvoiceGenerated = true;
+
+            if(AppParamService.vPaidThrough == 0)
+            {
+                NavigationManager.NavigateTo("PaymentOptions");
+            }
+            else
+            {
+                NavigationManager.NavigateTo($"Payment/{AppParamService.vPaidThrough}");
+            }
+
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            NavigationManager.NavigateTo($"FiscalInvoiceGenerateFailed?Message={Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+
+}

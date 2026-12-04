@@ -1,0 +1,429 @@
+﻿@page "/Menu"
+
+@inject IJSRuntime JSRuntime
+@inject AppParamService AppParamService
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject MenuService MenuService
+@inject NavigationManager NavigationManager
+@inject InactivityService InactivityService
+@inject TranslationService TranslationService
+
+<PageTitle>Categories</PageTitle>
+
+<section class="menu">
+
+    <div class="content">
+
+        <div class="menu-tabs-categories">
+            <div class="menu-logo">
+                @TranslationService["Menu.ttlMenu"]
+                <img src="images/bk/logo_bk.svg" />
+            </div>
+            <ul class="mene-tabs">
+                @foreach (JsonObject oTab in oTabCategories)
+                {
+                    int vID = oTab["vID"].GetValue<int>();
+                    <TabCategory 
+                        CssStyle="@(vSelectedTabID==vID ? "active" : "" )"
+                        ID="vID"
+                        Title="@oTab["vTitle"].ToString()"
+                                 ImageURL="@Utility.GetCategoryAndItemImageURL(vCategoryImageBaseURL,oTab, vImageExt )"
+                        OnCategoryClick="@((pCategoryID) => DisplayMenu(pCategoryID))" />
+                }
+            </ul>
+        </div>
+
+        <div class="menu-title">
+            @if (vSelectedCategoryID > 0)
+            {
+                <button type="button" class="btn btn-back" @onclick="HandleGoBack">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z"></path></svg>
+                    @TranslationService["Button.Back"]
+                </button>
+            }
+            <h4>@vActiveCategoryTitle</h4>
+        </div>
+
+        <div class="tab-content">
+            @if (oItems != null && oItems.Count > 0)
+            {
+                @for (int i = 0; i < oItems.Count; i += 3)
+                {
+                    <div class="row-wrapper">
+                        @for (int j = i; j < i + 3 && j < oItems.Count; j++)
+                        {
+
+                            JsonObject oItem = oItems[j].AsObject();
+                            int vID = oItem["vID"].GetValue<int>();
+                            double vPrice;
+
+                            if (oSettings["App.Order.PriceLevel"].GetValue<bool>())
+                            {
+                                string vPriceLevel = Utility.GetPriceLevel(AppParamService.vOrderType, SettingsService);
+                                vPrice = oItem[vPriceLevel].GetValue<double>();
+                            }
+                            else
+                            {
+                                vPrice = oItem["vPrice"].GetValue<double>();
+                            }
+
+                            <CardItem StyleClass="@(vActiveItemID == vID && vPrice == 0 ? "active" : "" )"
+                                ID="@vID"
+                                Index="@j"
+                                Price="@(vPrice > 0 ? $"{vCurrencySymbol} {vPrice.ToString("F2")}" :"")"
+                                Title="@oItem["vTitle"]?.ToString()"
+                                      ImageURL="@Utility.GetCategoryAndItemImageURL(vItemImageBaseURL,oItem, vImageExt)"
+                                OnClickItem="HandleClickItem" />
+                        }
+                    </div>
+
+                    @if (ExpandedItemCardIndex >= i && ExpandedItemCardIndex < i + 3)
+                    {
+                        <div class="expanded-row" id="expanded_@ExpandedItemCardIndex">
+                            @*Expanded content for item @vSelectedItemID  @ExpandedItemCardIndex *@
+                            <div class="sub-items-grid">
+                                @foreach (JsonObject oSubItem in oSubItems)
+                                {
+                                    int vID = oSubItem["vID"].GetValue<int>();
+                                    double vPrice;
+
+                                    if (oSettings["App.Order.PriceLevel"].GetValue<bool>())
+                                    {
+                                        string vPriceLevel = Utility.GetPriceLevel(AppParamService.vOrderType, SettingsService);
+                                        vPrice = oSubItem[vPriceLevel].GetValue<double>();
+                                    }
+                                    else
+                                    {
+                                        vPrice = oSubItem["vPrice"].GetValue<double>();
+                                    }
+
+                                    <div class="sub-item">
+                                        <h5>@vCurrencySymbol@vPrice.ToString("F2")</h5>
+                                        <div class="image-container">
+                                            <img src="@Utility.GetCategoryAndItemImageURL(vItemImageBaseURL,oSubItem, vImageExt)" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
+                                        </div>
+                                        <button class="btn btn-outline-primary" @onclick="() => HandleClickSubItem(vID)">@oSubItem["vTitle"].ToString()</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            }
+            else
+            {
+                <div class="row-wrapper">
+                    @foreach (JsonObject oCat in oCategories)
+                    {
+                        int vID = oCat["vID"].GetValue<int>();
+
+                        <CardCategory ID="@vID"
+                                      Title="@oCat["vTitle"].ToString()"
+                                      ImageURL="@Utility.GetCategoryAndItemImageURL(vCategoryImageBaseURL,oCat, vImageExt)"
+                                      OnCategoryClick="@((pCategoryID) => DisplayMenu(pCategoryID))" />
+                    }
+                </div>
+            }
+        </div>
+
+    </div>
+
+    <div class="menu-order-actions">
+        <NavLink class="btn btn-outline-secondary" href="@Utility.GetClientHomeURL(AppParamService.vClientID)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z"></path></svg>
+            @TranslationService["Button.StartOver"]
+        </NavLink>
+
+        <NavLink href="OrderSummary" class="@(!vAllowedToProceedOrder ? "disabled btn btn-primary btn-lg": "btn btn-primary btn-lg")">
+            @TranslationService["Button.ConfirmOrder"]
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg>
+        </NavLink>
+    </div>
+
+    <YourOrder OnChange="HandleOrderItemChange" />
+
+</section>
+
+<AddUpdateItemPopUp IsUpSell="@IsUpSell" ItemID="@SelectedItemID" LocalItemID="@LocalItemID" OnAddItem="HandleAddItemToOrder" OnUpdateItem="HandleUpdateOrderItem" />
+
+@code {
+
+    #region Declaration
+
+    private int pTreeID = 0;
+    private JsonObject oSettings;
+    private JsonObject oBasket;
+    // private JsonObject oBasketItem;
+    private JsonObject oMenu;
+    private JsonArray oCategories;
+    private JsonArray oTabCategories;
+    private JsonArray oItems;
+    private JsonArray oSubItems;
+    private JsonObject oSelectedItem;
+    private int vSelectedTabID = 0;
+    private int vSelectedCategoryID = 0;
+    private int vActiveItemID = 0;
+    private bool vIsYourOrderShown = false;
+    private bool vAllowedToProceedOrder= false;
+    private string vActiveCategoryTitle = "";
+    private string vCategoryImageBaseURL;
+    private string vItemImageBaseURL;
+    private string vImageExt;
+    private string vCurrencySymbol;
+    // private double vItemPrice = 0;
+    // private double vItemTotal = 0;
+    private int vItemQuantity = 1;
+
+    private int? ExpandedItemCardIndex = null;
+
+    public bool IsUpSell { get; set; } = false;
+    public int SelectedItemID { get; set; } = 0;
+    public string LocalItemID { get; set; } = string.Empty;
+
+    #endregion
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            oSettings = SettingsService.GetSettings();
+            oMenu = MenuService.GetMenu();
+            oBasket = BasketService.GetBasket();
+            vAllowedToProceedOrder = oBasket["Basket"]["Items"].AsArray().Count > 0;
+            DisplayMenu(0);
+            vCategoryImageBaseURL = oSettings["App.Image.CategoryUrl"].ToString();
+            vItemImageBaseURL = oSettings["App.Image.ItemUrl"].ToString();
+            vImageExt = oSettings["App.Image.Extension"].ToString();
+            vCurrencySymbol = oSettings["App.CurrencySymbol"].ToString();
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            vActiveCategoryTitle = TranslationService["Menu.ttlMenu"];
+            BasketService.OnBasketChanged += OnBasketChanged;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private void DisplayMenu(int pCategoryID)
+    {
+        try
+        {
+            if (oMenu != null)
+            {
+                ExpandedItemCardIndex = null;
+
+                JsonObject oMenuRoot = oMenu["Menu"].AsObject();
+                JsonObject oTree = oMenuRoot["Tree"].AsObject();
+                JsonObject oSelectedTree = oTree[pCategoryID.ToString()].AsObject();
+
+                oCategories = oTree["0"]["Cats"].AsArray();
+                vSelectedTabID = pCategoryID;
+                vSelectedCategoryID = pCategoryID;
+                vActiveItemID = 0;
+
+                if (pCategoryID == 0 && oCategories.Count > 0)
+                {
+                    oTabCategories = oCategories;
+                    vActiveCategoryTitle = TranslationService["Menu.ttlMenu"];
+                }
+                else
+                {
+                    var oNewArray = new JsonArray();
+
+                    foreach (var oItemNode in (oSelectedTree["Items"] as JsonArray ?? []).Concat(oSelectedTree["Cats"] as JsonArray ?? []))
+                    {
+                        oNewArray.Add(JsonNode.Parse(oItemNode.ToJsonString()));
+                    }
+
+                    oItems = oNewArray;
+
+                    vActiveCategoryTitle = oMenu["Menu"]["Categories"][pCategoryID.ToString()]["vTitle"]?.ToString();
+
+                }
+                StateHasChanged();
+            }
+            else
+            {
+                throw new Exception($"Menu has not been fetched!");
+            }
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private void HandleGoBack()
+    {
+        try
+        {
+            int vParentCategoryID = oMenu["Menu"]["Categories"][vSelectedCategoryID.ToString()]["vParentID"].GetValue<int>();
+            DisplayMenu(vParentCategoryID);
+            oItems = new JsonArray();
+            vSelectedCategoryID = vParentCategoryID;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private async Task HandleClickItem((int pItemIndex, int pItemID) args)
+    {
+        try
+        {
+            vActiveItemID = args.pItemID;
+            JsonObject oMenuRoot = oMenu["Menu"].AsObject();
+            bool vIsSubCategory = false;
+
+            if (oMenu["Menu"]["Categories"][vActiveItemID.ToString()] is JsonObject oSubCategory)
+            {
+                vIsSubCategory = oSubCategory["vNodeType"].GetValue<int>() == 0 ? true :false;
+            }
+
+            if (vIsSubCategory)
+            {
+                ExpandedItemCardIndex = (ExpandedItemCardIndex == args.pItemIndex) ? null : args.pItemIndex;
+
+                if (ExpandedItemCardIndex == null)
+                {
+                    vActiveItemID = 0;
+                }
+                else
+                {
+                    JsonObject oTree = oMenuRoot["Tree"].AsObject();
+                    JsonObject oSelectedTree = oTree[vActiveItemID.ToString()].AsObject();
+                    oSubItems = oSelectedTree["Items"].AsArray();
+                    await Task.Delay(50);
+                    //await JSRuntime.InvokeVoidAsync("eval",$"document.getElementById('expanded_{ExpandedItemCardIndex}')?.scrollIntoView({{ behavior: 'smooth', block: 'center',}});");
+                    await JSRuntime.InvokeVoidAsync("ScrollToExpandedItem", $"expanded_{ExpandedItemCardIndex}");
+                }
+            }
+            else
+            {
+                await HandleClickSubItem(vActiveItemID);
+                vActiveItemID = 0;
+            }
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private async Task HandleClickSubItem(int pItemID)
+    {
+        try
+        {
+            JsonObject? oSelectedItem = oMenu?["Menu"]?["Items"]?[pItemID.ToString()]?.AsObject();
+
+            if (oSelectedItem == null)
+            {
+                throw new Exception($"Item with ID { pItemID} not found.");
+            }
+
+            bool vIsUpSell = oSelectedItem["vNodeType"]?.GetValue<int>() == 10;
+            var oChildren = oSelectedItem["vChildren"] as JsonArray;
+
+            if (oChildren.Count > 0)
+            {
+                await ShowAddUpdateItemPopupAsync(vIsUpSell, pItemID);
+            }
+            else
+            {
+                await HandleAddItemToOrder(oSelectedItem);
+            }
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task ShowAddUpdateItemPopupAsync(bool pIsUpSell, int pSelectedItemID, string pLocalItemID="")
+    {
+        IsUpSell = pIsUpSell;
+        SelectedItemID = pSelectedItemID;
+        LocalItemID = pLocalItemID;
+        await JSRuntime.InvokeVoidAsync("ShowMenuModal", "menuModal");
+    }
+
+    private async Task HandleAddItemToOrder(JsonObject pItem)
+    {
+        try
+        {
+
+            oSelectedItem = pItem;
+
+            // BasketService.GenerateBasketItemJSON(oSelectedItem, vItemQuantity);
+            // BasketService.GenerateBasketItemCondimentsJSON(oSelectedItem);
+
+            vItemQuantity = 1;
+
+            await BasketService.AddItemAsync(oSelectedItem, vItemQuantity);/* BasketService._oBasketItem */
+
+            vActiveItemID = 0;
+            ExpandedItemCardIndex = null;
+
+            vAllowedToProceedOrder = oBasket["Basket"]["Items"].AsArray().Count > 0;
+            SelectedItemID = 0;
+
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    } 
+
+    private async Task HandleUpdateOrderItem((JsonObject pItem, string pLocalItemID) args)
+    {
+        try
+        {
+            LocalItemID = String.Empty;
+            oSelectedItem = args.pItem;
+            vItemQuantity = oSelectedItem["vQuantity"].GetValue<int>();
+            await BasketService.UpdateItemAsync(args.pLocalItemID, oSelectedItem, vItemQuantity);
+
+
+            // BasketService.GenerateBasketItemJSON(oSelectedItem, vItemQuantity);
+            // BasketService.GenerateBasketItemCondimentsJSON(oSelectedItem);
+            //await BasketService.UpdateItemAsync(args.pLocalItemID, BasketService._oBasketItem);
+
+
+            vActiveItemID = 0;
+            ExpandedItemCardIndex = null;
+            SelectedItemID = 0;
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private async Task HandleOrderItemChange((bool pIsUpSell, int pItemID, string pLocalItemID) args)
+    {
+        try
+        {
+            await ShowAddUpdateItemPopupAsync(args.pIsUpSell, args.pItemID, args.pLocalItemID);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private void OnBasketChanged()
+    {
+        oBasket = BasketService.GetBasket();
+        vAllowedToProceedOrder = oBasket["Basket"]["Items"].AsArray().Count > 0;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        BasketService.OnBasketChanged -= OnBasketChanged;
+    }
+
+}

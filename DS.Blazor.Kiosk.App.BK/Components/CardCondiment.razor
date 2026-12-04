@@ -1,0 +1,24 @@
+﻿@using System.Text.Json.Nodes
+@inject BasketService BasketService
+
+<div class="card card-option @(IsSelected ? "selected" : "")" @onclick="@(() => OnCardClick.InvokeAsync(Condiment))">
+    <h5>@(Condiment["vTitle"]?.ToString() ?? "")</h5>
+    @if (Price > 0)
+    {
+        <p>@($"Add for {CurrencySymbol}{Price:F2}")</p>
+    }
+    <div class="image-container">
+        <img src="@ImageURL"
+             onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public JsonObject Condiment { get; set; }
+    [Parameter] public string CurrencySymbol { get; set; }
+    [Parameter] public string ImageURL { get; set; }
+    [Parameter] public EventCallback<JsonObject> OnCardClick { get; set; }
+
+    private double Price => BasketService.GetItemOrCondimentPrice(Condiment);
+    private bool IsSelected => Condiment["vProps"]?["vSelected"]?.GetValue<bool>() ?? false;
+}

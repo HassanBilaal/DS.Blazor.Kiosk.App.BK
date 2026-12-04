@@ -1,0 +1,92 @@
+﻿@page "/QRCodePayment/{pPaymentType:int}"
+
+@inject TranslationService TranslationService
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject AppParamService AppParamService
+@inject PaymentMIPSService PaymentMIPSService
+@inject NavigationManager NavigationManager
+@inject FiscalizeMRAService FiscalizeMRAService
+
+<PageTitle>QR-Code Payment</PageTitle>
+
+<section class="card-payment">
+
+    <div class="h-50">
+        <img src="images/bk/img_qr_code.png" />
+    </div>
+
+    <div class="h-50 d-flex flex-column justify-content-between pt-5 pb-4">
+        <h3>@((MarkupString)TranslationService["Payment.ttlProceedQRPayment"])</h3>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.0001 1.99974L11.0002 1.9996L11.0002 18.1715L7.05044 14.2218L5.63623 15.636L12.0002 22L18.3642 15.636L16.9499 14.2218L13.0002 18.1716L13.0001 1.99974Z"></path></svg>
+    </div>
+
+</section>
+
+@code {
+
+    #region Declaration
+
+    [Parameter] public int pPaymentType { get; set; }
+    private JsonObject oSettings;
+    private JsonObject oBasket;
+    private double vPaymentAmount;
+
+    #endregion
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+
+            oSettings = SettingsService.GetSettings();
+            oBasket = BasketService.GetBasket();
+
+            // if(true) // check settings
+            // {
+            //    AppParamService.vFiscalizationSTDResponse = await FiscalizeMRAService.StandardInvoice();
+            // }
+
+
+            vPaymentAmount = oSettings["Payment.EnableTestRun"].GetValue<bool>() ? 1 : oBasket["Basket"]["GrandTotal"].GetValue<double>();
+
+            string vPaymentTransactionID = Utility.GetPaymentTransactionID(oBasket["Basket"]["PaymentTransactionID"].ToString());
+
+            oBasket["Basket"]["PaymentTransactionID"] = vPaymentTransactionID;
+
+            await BasketService.UpdateStatusAsync(4); // Paying
+
+            string vPaymentResponse = string.Empty;
+
+            // 1=NED, 2=FNB, 3=TJ Junstion@POS, 4=MIPS CardPaymend, 5= MIPS QRCodePayment
+
+            AppParamService.vPaidThrough = pPaymentType;
+
+            if (pPaymentType == 5)
+            {
+                vPaymentResponse = await PaymentMIPSService.PayMIPS(vPaymentAmount, vPaymentTransactionID, "qr");
+            }
+
+            //Save Payment Response
+            //await BasketService.SavePaymentResponseAsync(vPaymentResponse);
+            await BasketService.UpdateStatusAsync(5); // Paid
+
+            if (oSettings["App.Order.AutoPlace"].GetValue<bool>() && oSettings["App.Order.EnablePlacement"].GetValue<bool>())
+            {
+                NavigationManager.NavigateTo($"PlaceOrder/{oSettings["App.Order.POSType"].GetValue<int>()}");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("PaymentSuccess");
+            }
+
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            NavigationManager.NavigateTo($"PaymentFailed?Message={Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+}

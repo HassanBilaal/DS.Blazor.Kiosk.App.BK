@@ -1,0 +1,55 @@
+﻿@page "/FiscalInvoiceRefund"
+
+@using Microsoft.AspNetCore.Components
+@inject TranslationService TranslationService
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject AppParamService AppParamService
+@inject NavigationManager NavigationManager
+@inject FiscalizeMRAService FiscalizeMRAService
+
+
+<PageTitle>Fiscal Invoice Refund</PageTitle>
+
+<div class="loader-container">
+    <h2>@TranslationService["Loader.ttlPleaseWait"]<span class="text-secondary">...</span></h2>
+    <img src="images/bk/loader.svg" />
+    <h3>@TranslationService["Fiscalization.lblRetryCRN"]</h3>
+</div>
+
+
+@code {
+
+    private string? ErrorMessage { get; set; }
+    public JsonObject? oSettings;
+    public JsonObject? oBasket;
+
+    private bool vIsInvoiceRefunded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            ErrorMessage = Utility.GetQueryStringValue(NavigationManager.Uri, "Message");
+
+            // string vFiscalRefundInvoiceResponse = await FiscalizeMRAService.CreditNoteRefund();
+            // await BasketService.SaveFiscalizationResponseAsync(vFiscalRefundInvoiceResponse, 1);
+            // AppParamService.vFiscalBillNo = "";
+            // AppParamService.vFiscalQRCode = "";
+
+            await FiscalizeMRAService.Fiscalize(1);
+            AppParamService.vIsFiscalInvoiceGenerated = false;
+
+            NavigationManager.NavigateTo($"FiscalInvoiceRefundFailed?Message={ErrorMessage}");
+
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            NavigationManager.NavigateTo($"FiscalInvoiceRefundFailed?Message={ErrorMessage}<hr/>{Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+
+}

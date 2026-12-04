@@ -1,0 +1,88 @@
+﻿@using System.Text.Json.Nodes
+
+@if (Group != null)
+{
+    
+    JsonArray oCondiments = Group["vChildren"]?.AsArray();
+    <div class="@(IsVisible ? "d-flex flex-column" : "d-none")">
+        <h4 class="mb-4">@Group["vDescription"]</h4>
+
+        @if (oCondiments != null && oCondiments.Count > 0)
+        {
+            <div class="meal-options-grid">
+                @foreach (JsonObject oCondiment in oCondiments)
+                {
+                    int vNodeType = oCondiment["vNodeType"].GetValue<int>();
+                    if (vNodeType == 12 || vNodeType == 14)
+                    {
+                        bool vIselected = oCondiment["vProps"]["vSelected"].GetValue<bool>();
+                        decimal vPrice = oCondiment["vPrice"].GetValue<decimal>();
+
+                        <div class="card card-option @(vIselected ? "selected" : "")" @onclick="() => HandleChange(oCondiment)">
+                            <h5>@oCondiment["vTitle"]</h5>
+                            <p>
+                                @if (vPrice > 0)
+                                {
+                                    @($"Add for {CurrencySymbol}{vPrice}")
+                                }
+                            </p>
+                            <div class="image-container">
+                                <img src="@($"{ImageBaseUrl}{oCondiment["vSourceID"]}{ImageExt}")"
+                                     onerror="this.onerror=null;this.src='../images/bk/img_logo_fallback.png';" />
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        }
+
+        @* Recursively render sub-groups *@
+        @if (oCondiments != null)
+        {
+            foreach (JsonObject oCondiment in oCondiments)
+            {
+                if (oCondiment["vProps"]["vSelected"].GetValue<bool>() &&
+                    oCondiment["vChildren"] is JsonArray oSubGroups && oSubGroups.Count > 0)
+                {
+                    foreach (JsonObject oSubGroup in oSubGroups)
+                    {
+                        if (oSubGroup["vNodeType"].GetValue<int>() == 13)
+                        {
+                            int newSectionIndex = NextSectionIndex(); // ← increment shared counter
+
+                            <CondimentSections Group="oSubGroup"
+                                               CurrentSection="CurrentSection"
+                                               SectionIndex="newSectionIndex"
+                                               NextSectionIndex="NextSectionIndex"
+                                               CurrencySymbol="CurrencySymbol"
+                                               ImageBaseUrl="ImageBaseUrl"
+                                               ImageExt="ImageExt"
+                                               OnCondimentChanged="OnCondimentChanged" />
+                        }
+                    }
+                }
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public JsonObject Group { get; set; }
+    [Parameter] public int CurrentSection { get; set; }
+    [Parameter] public int SectionIndex { get; set; }
+    [Parameter] public string CurrencySymbol { get; set; }
+    [Parameter] public string ImageBaseUrl { get; set; }
+    [Parameter] public string ImageExt { get; set; }
+    [Parameter] public Func<int> NextSectionIndex { get; set; }
+    [Parameter] public EventCallback<JsonObject> OnCondimentChanged { get; set; }
+
+    private bool IsVisible => CurrentSection == SectionIndex;
+
+    private async Task HandleChange(JsonObject pCondiment)
+    {
+        if (OnCondimentChanged.HasDelegate)
+        {
+            await OnCondimentChanged.InvokeAsync(pCondiment);
+        }
+    }
+}

@@ -1,0 +1,53 @@
+﻿@page "/FiscalInvoiceRefundFailed"
+
+@inject TranslationService TranslationService
+@inject NavigationManager NavigationManager
+@inject AppParamService AppParamService
+@inject FiscalizeMRAService FiscalizeMRAService
+@inject BasketService BasketService
+
+<PageTitle>Fiscal Invoice Refund Failed</PageTitle>
+
+<section class="place-order">
+    <img src="Images/bk/logo_bk.svg" class="logo-default" />
+    <h2 class="text-danger">@TranslationService["Fiscalization.ttlFailedSTD"]</h2>
+    <div class="order-number">
+        @if(vIsInvoiceRefunded){
+            <h3 class="h4">@((MarkupString)TranslationService["Fiscalization.lblSuccessCRN"])</h3>
+        }
+        else{
+            <h3 class="h4">@((MarkupString)TranslationService["Fiscalization.lblFailedCRN"])</h3>
+        }            
+        <p class="text-danger mt-3">@((MarkupString)ErrorMessage)</p>
+    </div>
+    <div class="d-flex gap-3">
+        @if (!vIsInvoiceRefunded)
+        {
+            <NavLink href="FiscalInvoiceRefund" class="btn btn-primary">@TranslationService["Button.RetryCRNRefund"]</NavLink>
+        }
+        <NavLink href="FiscalInvoiceGenerate" class="btn btn-primary">@TranslationService["Button.RetryPayment"]</NavLink>
+        <NavLink href="@Utility.GetClientHomeURL(AppParamService.vClientID)" class="btn btn-outline-primary">@TranslationService["Button.StartOver"]</NavLink>
+    </div>
+</section>
+
+
+@code {
+    private string ErrorMessage { get; set; }
+    bool vIsInvoiceRefunded = false;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            ErrorMessage = Utility.GetQueryStringValue(NavigationManager.Uri, "Message");
+            vIsInvoiceRefunded = !AppParamService.vIsFiscalInvoiceGenerated;
+        }
+
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            throw;
+        }
+    }
+}

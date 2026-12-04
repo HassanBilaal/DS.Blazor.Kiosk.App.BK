@@ -1,0 +1,35 @@
+﻿@* <div class="card @(vSelectedItemID==vID ? "active" : "" )" @onclick='() => HandleClickItem(vIndex, vID)'>
+    <h5>@oItem["vTitle"]?.ToString()</h5>
+    <div class="image-container">
+        <img src="@($"{vItemImageBaseURL}{oItem["vSourceID"]}{vImageExt}")"
+                onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png';" />
+    </div>
+    <svg class="align-self-end z-10" xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="var(--color-darkest)" viewBox="0 0 256 256">
+        <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm29.66,109.66-40,40a8,8,0,0,1-11.32-11.32L140.69,128,106.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,157.66,133.66Z"></path>
+    </svg>
+</div> *@
+
+
+
+<div class="card @StyleClass" @onclick="() => OnClickItem.InvokeAsync((Index, ID))">
+    <h5>@Title</h5>
+    <div class="image-container">
+        <img src="@ImageURL" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
+    </div>
+    <div class="price-icon">
+        <p>@Price</p>
+        <svg class="align-self-end z-10" xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="var(--color-darkest)" viewBox="0 0 256 256">
+            <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm29.66,109.66-40,40a8,8,0,0,1-11.32-11.32L140.69,128,106.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,157.66,133.66Z"></path>
+        </svg>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int ID { get; set; }
+    [Parameter] public int Index { get; set; }
+    [Parameter] public string StyleClass { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string ImageURL { get; set; }
+    [Parameter] public string Price { get; set; }
+    [Parameter] public EventCallback<(int Index, int ID)> OnClickItem { get; set; }
+}

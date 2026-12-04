@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.9.34728.123
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DS.Blazor.Kiosk.App.BK", "DS.Blazor.Kiosk.App.BK\DS.Blazor.Kiosk.App.BK.csproj", "{CF700920-8843-4576-805F-22139002F3FF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DS.Blazor.Kiosk.Data", "DS.Blazor.Kiosk.Data\DS.Blazor.Kiosk.Data.csproj", "{BDE54519-1ADE-461F-8B48-3AC825CB4F95}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CF700920-8843-4576-805F-22139002F3FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF700920-8843-4576-805F-22139002F3FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF700920-8843-4576-805F-22139002F3FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF700920-8843-4576-805F-22139002F3FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BDE54519-1ADE-461F-8B48-3AC825CB4F95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BDE54519-1ADE-461F-8B48-3AC825CB4F95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BDE54519-1ADE-461F-8B48-3AC825CB4F95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BDE54519-1ADE-461F-8B48-3AC825CB4F95}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7CE364E0-DA2F-4A05-A774-1A4386E57A19}
+	EndGlobalSection
+EndGlobal

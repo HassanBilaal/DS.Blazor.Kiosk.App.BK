@@ -1,0 +1,114 @@
+﻿@page "/"
+@page "/BK"
+@using System.Text.Json.Nodes
+
+@inject IJSRuntime JSRuntime
+@inject BasketService BasketService
+@inject AppParamService AppParamService
+@inject SettingsService SettingsService
+@inject MenuService MenuService
+@inject NavigationManager NavigationManager
+@inject InactivityService InactivityService
+@inject TranslationService TranslationService
+
+@* @inject POSMicrosService POSMicrosService *@
+
+<PageTitle>Burger King</PageTitle>
+
+@if(vIsDataDownloading){
+    <div class="loader-container">
+        <h2>@TranslationService["Loader.ttlPleaseWait"]<span class="text-secondary">...</span></h2>
+        <img src="images/bk/loader.svg" />
+    </div>
+}
+else
+{
+    <section class="start-section" @onclick="HandleStartOrder">
+        <h1>Start your<br />order here.</h1>
+        <div class="start-section-img"></div>
+        <div>
+            <h2>Tap To Order</h2>
+        </div>
+    </section>
+}
+
+@code{
+
+    private bool vIsDataDownloading = true;
+    //private JsonObject oSettings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            AppParamService.vAppVersion = 1045;
+            AppParamService.vClientID = 4;
+            AppParamService.vPackageID = 68; //68
+            AppParamService.vStoreID = 53;
+            AppParamService.vDeviceID = 29;
+
+            await Utility.InitializeAppAsync(JSRuntime, NavigationManager, AppParamService, SettingsService, MenuService, InactivityService);
+
+            //oSettings = SettingsService.GetSettings();
+
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+        finally
+        {
+            vIsDataDownloading = false;
+        }
+    }
+
+    private async Task HandleStartOrder()
+    {
+        try
+        {
+            // if (!oSettings["App.EnableCallCenterMode"].GetValue<bool>() && oSettings["App.Order.POSType"].GetValue<int>() == 2)
+            // {
+            //     bool vIsSTSGen2Enabled = oSettings["POS.Micros.STSGen2"].GetValue<bool>();
+            //     bool vIsSTSGen2CalculateTotalEnabled = oSettings["POS.Micros.STSGen2.EnableCalculateTotal"].GetValue<bool>();
+            //     bool vIsMicrosCalculateTotalEnabled = oSettings["POS.Micros.EnableCalculateTotal"].GetValue<bool>();
+
+            //     try
+            //     {
+            //         if (vIsSTSGen2Enabled && vIsSTSGen2CalculateTotalEnabled)
+            //         {
+            //             await POSMicrosService.STSGen2CalculateTotal();
+            //         }
+            //         else if (vIsMicrosCalculateTotalEnabled)
+            //         {
+            //             await POSMicrosService.CalculateTotal();
+            //         }
+            //     }
+            //     catch (Exception ex)
+            //     {
+            //         NavigationManager.NavigateTo($"CalculateTotalFailed?Message={Uri.EscapeDataString(ex.Message)}");
+            //         return;
+            //     }
+            // }
+
+            vIsDataDownloading = true;
+            await BasketService.StartBasket();
+            if (AppParamService.vIsEmbeded)
+            {
+                await JSRuntime.InvokeVoidAsync("Device.SetOrderID", AppParamService.vBasketID.ToString());
+            }
+            NavigationManager.NavigateTo("OrderType");
+
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+        finally
+        {
+            vIsDataDownloading = false;
+        }
+    }
+
+}

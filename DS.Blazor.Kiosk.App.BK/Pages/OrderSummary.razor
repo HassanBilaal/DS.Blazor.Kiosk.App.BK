@@ -1,0 +1,139 @@
+﻿@page "/OrderSummary"
+
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject TranslationService TranslationService
+@inject AppParamService AppParamService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Order Summary</PageTitle>
+
+<section class="order-summary">
+    <img src="Images/bk/logo_bk.svg" class="logo-default" />
+    <h4>@TranslationService["Menu.ttlYourOrder"]</h4>
+
+    <div class="your-order-item-list">
+        @foreach (JsonObject oItem in oBasket["Basket"]["Items"].AsArray())
+        {
+            int vItemQty = oItem["Quantity"].GetValue<int>();
+            int vItemID = oItem["ItemID"].GetValue<int>();
+            string vItemLocalID = oItem["LocalID"].GetValue<string>();
+
+            <div class="card card-your-order-item card-summary-order-item">
+                <div class="your-order-item-detail">
+
+                    <div class="image-container">
+                        <img src="@oItem["ImageUrl"]" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
+                    </div>
+
+                    <div class="detail flex-column">
+                        <h3>@vItemQty x @oItem["ItemDescription"]</h3>
+                        <div class="item-detail">
+                            <ul>
+                                @if (oItem["AddOns"].AsArray().Count > 0)
+                                {
+                                    @foreach (JsonObject oAddon in oItem["AddOns"].AsArray())
+                                    {
+                                        <li>@oAddon["ItemName"]</li>
+                                    }
+                                }
+                            </ul>
+                            <h6>@vCurrencySymbol @(oItem["Total"].GetValue<double>().ToString("F2"))</h6>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+    
+    <div class="your-order-total my-3">
+        <h2>@TranslationService["Menu.ttlTotal"]</h2>
+        <h6>@vCurrencySymbol @(Convert.ToDecimal(oBasket["Basket"]["GrandTotal"].ToString()).ToString("F2"))</h6>
+    </div>
+
+    <div class="your-order-actions">
+        <NavLink href="Menu" class="btn btn-outline-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z"></path></svg>
+            @TranslationService["Button.BackToOrder"]
+        </NavLink>
+
+        <button type="button" class="btn btn-primary btn-lg" @onclick="HandlePayOrder">
+            @TranslationService["Button.PayOrder"]
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg>
+        </button>
+    </div>
+
+</section>
+
+@code {
+
+    public JsonObject oSettings;
+    public JsonObject oBasket;
+    private int vBasketItemCount = 0;
+    private string vCurrencySymbol = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            oSettings = SettingsService.GetSettings();
+            vCurrencySymbol = oSettings["App.CurrencySymbol"]?.ToString() ?? "";
+            oBasket = BasketService.GetBasket();
+            vBasketItemCount = oBasket["Basket"]["Items"].AsArray().Count;
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            await BasketService.UpdateStatusAsync(1);
+
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    public async Task HandlePayOrder()
+    {
+        try
+        {
+            await BasketService.UpdateStatusAsync(2); //CheckingOut
+            if(oSettings["Fiscalization"]!.GetValue<bool>()) //fiscalization
+            {
+                NavigationManager.NavigateTo("FiscalInvoiceGenerate");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("PaymentOptions");
+            }
+
+            // if (oSettings["App.Order.POSType"]?.GetValue<int>() == 2)
+            // {
+            //     bool vIsSTSGen2Enabled = oSettings["POS.Micros.STSGen2"].GetValue<bool>();
+            //     bool vIsSTSGen2CalculateTotalEnabled = oSettings["POS.Micros.STSGen2.EnableCalculateTotal"].GetValue<bool>();
+            //     bool vIsMicrosCalculateTotalEnabled = oSettings["POS.Micros.EnableCalculateTotal"].GetValue<bool>();
+
+            //     try
+            //     {
+            //         if (vIsSTSGen2Enabled && vIsSTSGen2CalculateTotalEnabled)
+            //         {
+            //             await POSMicrosService.STSGen2CalculateTotal();
+            //         }
+            //         else if (vIsMicrosCalculateTotalEnabled)
+            //         {
+            //             await POSMicrosService.CalculateTotal();
+            //         }
+            //     }
+            //     catch (Exception ex)
+            //     {
+            //         NavigationManager.NavigateTo($"CalculateTotalFailed?Message={Uri.EscapeDataString(ex.Message)}");
+            //         return;
+            //     }
+            // }
+
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+}

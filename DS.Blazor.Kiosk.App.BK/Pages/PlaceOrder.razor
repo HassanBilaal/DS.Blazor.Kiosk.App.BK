@@ -1,0 +1,97 @@
+﻿@page "/PlaceOrder/{pPOSType:int}"
+
+@using Microsoft.AspNetCore.Components
+@inject TranslationService TranslationService
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject POSMicrosService POSMicrosService
+@inject AppParamService AppParamService
+@inject NavigationManager NavigationManager
+
+
+<PageTitle>Place Order</PageTitle>
+
+<div class="loader-container">
+    <h2>@TranslationService["PlaceOrder.ttlLoader"]<span class="text-secondary">...</span></h2>
+    <img src="images/bk/loader.svg" />
+    <h3>@TranslationService["PlaceOrder.lblLoader"]</h3>
+</div>
+
+@code {
+
+    [Parameter] public int pPOSType { get; set; }
+
+    public JsonObject oSettings;
+    public JsonObject oBasket;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try{
+
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            oSettings = SettingsService.GetSettings();
+            oBasket = BasketService.GetBasket();
+            await BasketService.UpdateStatusAsync(6); // placing order
+            string vPlaceOrderResponse = string.Empty;
+
+            if (pPOSType == 2) //Micros
+            {
+                if (oSettings["POS.Micros.STSGen2"].GetValue<bool>())
+                {
+                    vPlaceOrderResponse = await POSMicrosService.STSGen2PlaceOrder();
+                    JsonObject? oSTSGen2OrderResponse = JsonNode.Parse(vPlaceOrderResponse)?.AsObject();
+                    int? vCheckNumber = oSTSGen2OrderResponse["header"]?["checkNumber"]?.GetValue<int>();
+                    if (vCheckNumber.HasValue && vCheckNumber.Value > 0)
+                    {
+                        AppParamService.vPOSOrderID = vCheckNumber.Value;
+                    }
+                    else
+                    {
+                        throw new Exception("CheckNumber is missing or invalid.");
+                    }
+                }
+                else
+                {
+                    vPlaceOrderResponse = await POSMicrosService.PlaceOrder();
+                    var oXMLDoc = new XmlDocument();
+                    oXMLDoc.LoadXml(vPlaceOrderResponse);
+                    XmlNode oCheckNumNode = oXMLDoc.SelectSingleNode("//*[local-name()='CheckNum']");
+                    if (oCheckNumNode != null)
+                    {
+                        AppParamService.vPOSOrderID = int.Parse(oCheckNumNode.InnerText);
+                    }
+                    else
+                    {
+                        throw new Exception("CheckNum node not found in the response.");
+                    }
+                }
+            }
+
+            await BasketService.SaveOrderResponseAsync(vPlaceOrderResponse);
+            await BasketService.UpdateStatusAsync(8);
+
+            if (AppParamService.vIsEmbeded && oSettings["App.Print"].GetValue<bool>())
+            {
+                NavigationManager.NavigateTo("PrintReceipt");
+            }
+            else
+            {
+                NavigationManager.NavigateTo("PlaceOrderSuccess");
+            }
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            // NavigationManager.NavigateTo("PrintProofOfPayment");
+            if (AppParamService.vIsEmbeded && oSettings["App.Print"].GetValue<bool>() && oSettings["App.Order.Failed.AutoPrintProofOfPayment"].GetValue<bool>() && oSettings["Payment"].GetValue<bool>())
+            {
+                NavigationManager.NavigateTo("PrintProofOfPayment");
+            }
+            else{
+                NavigationManager.NavigateTo($"PlaceOrderFailed?Message={Uri.EscapeDataString(ex.Message)}");
+            }
+        }
+    }
+
+}

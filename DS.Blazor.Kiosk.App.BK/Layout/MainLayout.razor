@@ -1,0 +1,85 @@
+﻿@inherits LayoutComponentBase
+
+@inject IJSRuntime JSRuntime
+@inject InactivityService InactivityService
+@inject NavigationManager NavigationManager
+@inject DS.Blazor.Kiosk.Data.Services.AppParamService AppParamService
+
+<ErrorBoundary @ref="_errorBoundary" Context="Error">
+    <ChildContent>
+        @Body
+    </ChildContent>
+    <ErrorContent>
+        <GeneralError Error="@Error" />
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+
+    private ErrorBoundary? _errorBoundary;
+    private DotNetObjectReference<MainLayout>? _dotNetRef;
+    private Timer? _timer;
+
+    protected override void OnParametersSet()
+    {
+        _errorBoundary?.Recover();
+    }
+
+    // protected override void OnInitialized()
+    // {
+    //     _timer = new Timer(CheckIdle, null, 1000, 1000);
+    // }
+
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender)
+    //     {
+    //         _dotNetRef = DotNetObjectReference.Create(this);
+    //         await JSRuntime.InvokeVoidAsync("CheckInactivity", _dotNetRef);
+    //     }
+    // }
+
+    // [JSInvokable]
+    // public void ResetInactivity()
+    // {
+    //     InactivityService.Reset();
+    // }
+
+    // private async void CheckIdle(object? state)
+    // {
+    //     if (!InactivityService.IsTracking)
+    //         return;
+
+    //     int vIdleTime = InactivityService.GetIdleSeconds();
+
+    //     // Console.WriteLine($"Idle time: {vIdleTime}");
+
+    //     var vHomeUrl = Utility.GetClientHomeURL(AppParamService.vClientID).TrimStart('/').ToLower();
+    //     var vCurrentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri).ToLower();
+
+    //     if (vIdleTime >= InactivityService.GetTimeout("ResetInActiveOrderTimeout") && InactivityService.GetTimeout("ResetInActiveOrderTimeout") > 0 && vCurrentUrl != vHomeUrl)
+    //     {
+    //         InactivityService.Reset();
+    //         NavigationManager.NavigateTo(vHomeUrl);
+    //     }
+
+    //     else if (vIdleTime >= InactivityService.GetTimeout("KioskVideoTimeout") && InactivityService.GetTimeout("KioskVideoTimeout") > 0 && vCurrentUrl == vHomeUrl)
+    //     {
+    //         InactivityService.Reset();
+    //         bool vIsPlaying = await JSRuntime.InvokeAsync<bool>("VideoHelper.IsPlaying", "KioskVideo");
+    //         if (!vIsPlaying)
+    //         {
+    //             await JSRuntime.InvokeVoidAsync("VideoHelper.Play", "KioskVideo", "KioskVideoContainer");
+    //         }
+
+    //     }
+    // }
+
+    public ValueTask DisposeAsync()
+    {
+        // _timer?.Dispose();
+        // _dotNetRef?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+}

@@ -1,0 +1,48 @@
+﻿@using DS.Blazor.Kiosk.Data.Utilities
+@using DS.Blazor.Kiosk.Data.Services
+
+@inject AppParamService AppParamService
+@inject NavigationManager NavigationManager
+@inject BasketService BasketService
+@inject LogService LogService
+
+<section class="section-error">
+
+        <img src="images/bk/img_general_error.png" width="256" class="mb-1" />
+
+        <h3 class="mt-5 mb-4">We Are Sorry Something Went Wrong!</h3>
+
+        <p class="mb-3">Following error has occurred.</p>
+
+        @if (!string.IsNullOrEmpty(Error?.Message))
+        {
+            <p class="text-danger mb-5">@Error?.Message</p>
+        }
+        else
+        {
+            <p class="text-danger mb-5">An unexpected error occurred. Please try again later.</p>
+        }
+        <div>
+            <NavLink href="@Utility.GetClientHomeURL(AppParamService.vClientID)" class="btn btn-primary btn-lg">Back to home</NavLink>
+        </div>
+
+</section>
+
+@code {
+    [Parameter]
+    public Exception Error { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LogService.LogPostAsync(1, "GeneralError()", "", "ERROR: General error log", Error, AppParamService.vBasketID);
+            await BasketService.UpdateBasketErrorAsync(Error);
+        }
+        catch (Exception)
+        {
+            // throw;
+        }
+    }
+    // UpdateBasketErrorAsync
+}

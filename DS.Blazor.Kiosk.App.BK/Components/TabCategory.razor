@@ -1,0 +1,13 @@
+﻿
+<li class="@CssStyle" @onclick="()=>OnCategoryClick.InvokeAsync(ID)">
+    <span>@Title</span>
+    <img src="@ImageURL" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
+</li>
+
+@code {
+    [Parameter] public int ID { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string ImageURL { get; set; }
+    [Parameter] public string CssStyle { get; set; }
+    [Parameter] public EventCallback<int> OnCategoryClick { get; set; }
+}

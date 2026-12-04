@@ -1,0 +1,12 @@
+﻿================================================
+{{ if (oBasket["OrderType"]  | string.to_int) == 5 }}{{break_string("ORDER HAS NOT BEEN PLACED ON POS", -1, 40)}} 
+{{break_string("Please contact the store at " + oSettings["Store.Phone"] + "and", -1, 40)}} 
+{{break_string("they will make your order.", -1, 40)}} 
+{{else}}{{break_string("ORDER HAS NOT BEEN PLACED ON POS", -1, 40)}} 
+{{break_string("Please show the cashier your receipt and.", -1, 40)}} 
+{{break_string("they will make your order.", -1, 40)}}{{ end }}
+================================================
+
+
+
+

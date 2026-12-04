@@ -1,0 +1,108 @@
+﻿@page "/PrintReceipt"
+@inject TranslationService TranslationService
+@inject NavigationManager NavigationManager
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject PrintService PrintService
+@inject AppParamService AppParamService
+@inject LogService LogService
+@inject IJSRuntime JS
+
+
+<PageTitle>Print Receipt</PageTitle>
+
+@* <div class="loader-container">
+    <h2>@TranslationService["PrintReceipt.ttlLoader"]<span class="text-secondary">...</span></h2>
+    <img src="images/bk/loader.svg" />
+    <h3>@TranslationService["PrintReceipt.lblLoader"]</h3>
+</div> *@
+
+<section class="place-order">
+    <img src="Images/bk/logo_bk.svg" class="logo-default" />
+    <h2>@TranslationService["PlaceOrder.ttlThankYou"]</h2>
+
+    <div class="order-number">
+        <h3>@TranslationService["PlaceOrder.lblOrderNo"]</h3>
+        <h1>@AppParamService.vPOSOrderID</h1>
+    </div>
+    <h3>
+        @if (true)
+            @((MarkupString)TranslationService["PlaceOrder.lblGetOrderEatInInstructions"])
+        else
+            @((MarkupString)TranslationService["PlaceOrder.lblGetOrderTakeOutInstructions"])
+    </h3>
+</section>
+
+@code {
+    #region Declaration
+
+    private JsonObject oSettings;
+    private JsonObject oBasket;
+    private double vPaymentAmount;
+
+    private DotNetObjectReference<PrintReceipt> oObjRef;
+
+    #endregion
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+
+            oSettings = SettingsService.GetSettings();
+            oBasket = BasketService.GetBasket();
+            vPaymentAmount = oSettings["Payment.EnableTestRun"].GetValue<bool>() ? 1 : oBasket["Basket"]["GrandTotal"].GetValue<double>();
+
+            oObjRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("RegisterDotNetRef", oObjRef);
+
+            if (AppParamService.vPaidThrough == 4 || AppParamService.vPaidThrough == 5)
+            {
+                AppParamService.vPaymentResponse = oBasket["PaymentResponse"]["MIPS"].ToJsonString();
+            }
+            string vPrintData = await PrintService.GetOrderReceiptText(oSettings, oBasket, AppParamService.vPOSOrderID);
+            await LogService.LogPostAsync(3, "PrintReceipt()", "Print", "REQUEST: Print Order Receipt", new { Printer = oSettings["App.Print.PrinterName"], PrintDate = vPrintData }, AppParamService.vBasketID);
+            await JS.InvokeVoidAsync("Device.PrintReceipt", vPrintData.ToString(), oSettings["App.Print.PrinterName"], "PrintReceiptCallBack");
+
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            NavigationManager.NavigateTo($"PrintFailed?Message={Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+
+    [JSInvokable("PrintReceiptCallBack")]
+    public async Task PrintReceiptCallBack(string pIsSuccess, string pMessage)
+    {
+        try
+        {
+            await LogService.LogPostAsync(3, "PrintReceipt()", "Print", "RESPONSE: Print Order Receipt", pMessage, AppParamService.vBasketID);
+            bool vIsSuccess = pIsSuccess.Trim().ToLower() == "true";
+
+            if (vIsSuccess)
+            {
+                Utility.AutoBackToHome(oSettings, AppParamService.vClientID, NavigationManager);
+            }
+            else
+            {
+                throw new Exception(pMessage);
+            }
+            StateHasChanged();
+
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            await LogService.LogPostAsync(1, "PrintReceipt()", "Print", "Error: Print Order Receipt", ex, AppParamService.vBasketID);
+            NavigationManager.NavigateTo($"PrintFailed?Message={Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+
+    void Dispose()
+    {
+        oObjRef?.Dispose();
+    }
+}

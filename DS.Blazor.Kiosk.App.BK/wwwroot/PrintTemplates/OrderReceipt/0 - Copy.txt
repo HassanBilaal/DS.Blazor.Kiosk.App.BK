@@ -1,0 +1,98 @@
+﻿<img src="Kiosk/Images/Print/{{oSettings["App.Print.PrinterName"]}}/{{oBasket["ClientID"]}}_logo.png" data-alignment="Center"/>
+{{ if (oBasket["OrderType"]  | string.to_int) == 5 }} {{break_string(oSettings["Store.AltName"])}} {{else}} {{break_string(oSettings["Store.Name"])}} {{ end }}
+{{ break_string(oSettings["Store.Address"] + ", " + oSettings["Store.City"] + ", " + oSettings["Store.Province"]+ ", " + oSettings["Store.Country"]) }}
+{{ break_string(oSettings["Store.Phone"]) }}
+{{ if oSettings["Store.Email"] }}{{break_string(oSettings["Store.Email"])}}{{ end }}
+{{ break_string("VATNo. : " + oSettings["Store.VATNo"]) }}
+{{ case (oBasket["OrderType"] | string.to_int)}}{{ when 1 }} {{ break_string("ORDER TYPE : Eat-In") }}{{ when 2 }} {{ break_string("ORDER TYPE : Take-Away") }}{{ when 3 }} {{ break_string("ORDER TYPE : Collection") }}{{ when 4 }} {{ break_string("ORDER TYPE : Delivery") }}{{ when 5 }}{{ break_string("ORDER TYPE : Own-Delivery") }}{{ end}}
+------------------------------------------------
+{{ if vOrderID == 0 }}{{ break_string("Basket ID : " + oBasket["OrderID"]) }}{{ else }}{{ break_string("CHK : " + vOrderID) }}{{ end }}
+------------------------------------------------
+No. Item                        QTY  Price    
+================================================
+{{ $vCounter = 1 }}{{ for Item in oBasket["Basket"]["Items"] }}{{ $vCounter | string.to_int | object.format "00"}}  {{pad_string(Item["ItemDescription"], 27)}} {{ Item["Quantity"] | string.to_int | object.format "00" }}   {{oSettings["App.CurrencySymbol"]}} {{ Item["Total"] | string.to_float | object.format "00.00" }}
+{{ for AddOn in Item["AddOns"] }}      {{pad_string(AddOn["ItemName"], 24)}}
+{{ end }}{{ $vCounter = $vCounter + 1 }}{{ end }}================================================
+    Sub Total                        {{oSettings["App.CurrencySymbol"]}} {{oBasket["Basket"]["GrandTotal"] | string.to_float | object.format "00.00"}}
+    Discount                         {{oSettings["App.CurrencySymbol"]}} {{oBasket["Basket"]["DiscountAmount"] | string.to_float | object.format "00.00"}}
+    Payment                          {{oSettings["App.CurrencySymbol"]}} {{oBasket["Basket"]["GrandTotal"] | string.to_float | object.format "00.00"}}
+    Change Due                       {{oSettings["App.CurrencySymbol"]}} 0.00
+    VAT {{oSettings["App.Order.VATRate"]}}%                          {{oSettings["App.CurrencySymbol"]}} {{oBasket["Basket"]["TaxAmount"] | string.to_float | object.format "00.00"}}
+    Payment Method                   Card
+
+{{ if vOrderID == 0 }}-----------------  CHECK OPEN  -----------------{{ else }}----------------- CHECK CLOSED -----------------{{ end }}
+{{ if oPayment["Response"] !="" && oPayment["PaidThrough"] > 0 }}
+================================================
+{{ break_string("CARD TRANSACTION RECORD") }}          
+================================================
+{{ case (oPayment["PaidThrough"]) }}
+    {{- when 1 -}}
+{{ break_string("Terminal             " + oPayment["Response"]["TerminalVerificationResult"], 24) }}
+{{ break_string("Merchant Trace       " + oPayment["Response"]["MerchantName"], 24) }}
+{{ break_string("Auth Code            " + oPayment["Response"]["AuthorisationCode"], 24) }}
+{{ break_string("Card Holder Name     " + oPayment["Response"]["CardholderName"], 24) }}
+{{ break_string("PAN                  " + oPayment["Response"]["PAN"], 24) }}
+{{ break_string("Command              " + oPayment["Response"]["Command"], 24) }}
+{{ break_string("Date Time            " + oPayment["Response"]["TransactionDateTime"], 24) }}
+{{ break_string("Amount               " + oPayment["Response"]["DisplayAmount"], 24) }}
+{{ break_string("Status               " + oPayment["Response"]["Result"]["Description"], 24) }}
+    {{- when 2 -}}
+{{ break_string("Terminal ID          " + oPayment["Response"]["TerminalID"], 24) }}
+{{ break_string("Merchant Trace       " + oPayment["Response"]["MerchantTrace"], 24) }}
+{{ break_string("Auth Code            " + oPayment["Response"]["AuthCode"], 24) }}
+{{ break_string("Transection ID       " + oPayment["Response"]["TransectionID"], 24) }}
+{{ break_string("PAN                  " + oPayment["Response"]["PAN"], 24) }}
+{{ break_string("Command              " + oPayment["Response"]["Command"], 24) }}
+{{ break_string("Date Time            " + oPayment["Response"]["DataTime"], 24) }}
+{{ break_string("Amount               " + oPayment["Response"]["Amount"], 24) }}
+{{ break_string("Status               " + oPayment["Response"]["Status"], 24) }}
+    {{- when 3 -}}
+{{ break_string("Terminal ID          " + oPayment["Response"]["pos"], 24) }}
+{{ break_string("Date and Time        " + oDateTime["CurrentDate"] + "," + oDateTime["CurrentTime"], 24) }}
+{{ break_string("Store Merchant       " + oPayment["Response"]["store"], 24) }}
+{{ break_string("Card Name            " + oPayment["Response"]["card_name"], 24) }}
+{{ break_string("Card Number          " + oPayment["Response"]["card"], 24) }}
+{{ break_string("Command              " + oPayment["Response"]["tran"], 24) }}
+{{ break_string("RRN                  " + oPayment["Response"]["rrn"], 24) }}
+{{ break_string("Auth ID              " + oPayment["Response"]["authID"], 24) }}
+{{ break_string("PIN Entry Mode       " + oPayment["Response"]["card_entry"], 24) }}
+{{ if oPayment["Response"]["pin_statement"] }}{{ break_string("PIN Statement        " + oPayment["Response"]["pin_statement"], 24) }}{{ end }}
+{{ if oPayment["Response"]["tsi"] }}{{ break_string("TSI                  " + oPayment["Response"]["tsi"], 24) }} {{ end }}
+{{ if oPayment["Response"]["tvr"] }}{{ break_string("TVR                  " + oPayment["Response"]["tvr"], 24) }} {{ end }}
+{{ if oPayment["Response"]["cryptogram_type"] }}{{ break_string("Cryptogram Type      " + oPayment["Response"]["cryptogram_type"], 24) }}{{ end }}
+{{ if oPayment["Response"]["cryptogram"] }}{{ break_string("Cryptogram           " + oPayment["Response"]["cryptogram"], 24) }}{{ end }}
+{{ break_string("Status Code          " + oPayment["Response"]["response_code"], 24) }}
+{{ break_string("Status               " + oPayment["Response"]["response_text"], 24) }}
+{{ break_string("Amount               " + oBasket["Basket"]["GrandTotal"], 24) }}
+{{ if oPayment["Response"]["aid"] }}{{ break_string("AID                  " + oPayment["Response"]["aid"], 24) }}{{ end }}
+{{ break_string("UTI     " +  oPayment["Response"]["reference"], 8) }}
+{{ if oPayment["Response"]["iad"] }}{{ break_string("AID     " + oPayment["Response"]["iad"], 8) }}{{ end }}
+    {{- when 4 -}}
+{{ break_string("Device ID            " + oPayment["Response"]["TID"], 24) }}
+{{ break_string("Merchant ID          " + oPayment["Response"]["MID"], 24) }}
+{{ break_string("Receipt No           " + oPayment["Response"]["RECEIPT_NO"], 24) }}
+{{ break_string("Approval Code        " + oPayment["Response"]["APPROVAL_CODE"], 24) }}
+{{ break_string("Card Holder          " + oPayment["Response"]["card_details"]["card_holder"], 24) }}
+{{ break_string("Card Number          " + oPayment["Response"]["card_details"]["card_number"], 24) }}
+{{ break_string("Card Type            " + oPayment["Response"]["card_details"]["app_name"], 24) }}
+{{ break_string("TVR                  " + oPayment["Response"]["TVR"], 24) }}
+{{ break_string("TSI                  " + oPayment["Response"]["TSI"], 24) }}
+{{ break_string("AID                  " + oPayment["Response"]["AID"], 24) }}
+{{ break_string("Amount               " + oPayment["Response"]["Amount"], 24) }}
+{{ break_string("Status               " + oPayment["Response"]["status"], 24) }}
+    {{- when 5 -}}
+{{ break_string("Payment Method       " + oPayment["Response"]["payment_method"], 24) }}
+{{ break_string("Paid via             " + oPayment["Response"]["qr_pay_details"], 24) }}
+{{ break_string("Transaction No       " + oPayment["Response"]["transaction_number"], 24) }}
+{{ break_string("Device ID            " + oPayment["Response"]["device_id"], 24) }}
+{{ break_string("Amount               " + oPayment["Response"]["Amount"], 24) }}
+{{ break_string("Status               " + oPayment["Response"]["status"], 24) }}
+{{ end }}{{ end }}
+{{ if oBasket["FiscalizationResponse"]["Base64ToImage"] != "" }}
+================================================
+<img src="data:image/png;base64,{{ oBasket["FiscalizationResponse"]["Base64ToImage"] }}" data-alignment="Center"/>
+{{ end }}
+================================================
+{{ break_string("THANK YOU !") }}
+================================================
+

@@ -1,0 +1,53 @@
+﻿@page "/FiscalInvoiceGenerateFailed"
+
+@inject TranslationService TranslationService
+@inject NavigationManager NavigationManager
+@inject AppParamService AppParamService
+@inject FiscalizeMRAService FiscalizeMRAService
+
+<PageTitle>Fiscal Invoice Refund Failed</PageTitle>
+
+@if (vIsLoading)
+{
+    <div class="loader-container">
+        <h2>@TranslationService["Loader.ttlPleaseWait"]<span class="text-secondary">...</span></h2>
+        <img src="images/bk/loader.svg" />
+    </div>
+}
+else
+{
+    <section class="place-order">
+        <img src="Images/bk/logo_bk.svg" class="logo-default" />
+        <h2 class="text-danger">@TranslationService["Fiscalization.ttlFailedSTD"]</h2>
+        <div class="order-number">
+            <h3 class="h4">@((MarkupString)TranslationService["Fiscalization.lblFailedSTD"])</h3>
+            <p class="text-danger mt-3">@((MarkupString)ErrorMessage)</p>
+        </div>
+        <div class="d-flex gap-3">
+            <NavLink href="FiscalInvoiceGenerate" class="btn btn-primary">@TranslationService["Button.Retry"]</NavLink>
+            <NavLink href="@Utility.GetClientHomeURL(AppParamService.vClientID)" class="btn btn-outline-primary">@TranslationService["Button.StartOver"]</NavLink>
+        </div>
+    </section>
+}
+
+@code {
+    private string ErrorMessage { get; set; }
+    bool vIsLoading = true;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            ErrorMessage = Utility.GetQueryStringValue(NavigationManager.Uri, "Message");
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+        finally
+        {
+            vIsLoading = false;
+        }
+    }
+}

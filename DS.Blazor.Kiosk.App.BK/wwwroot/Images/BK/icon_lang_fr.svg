@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="62" height="62" viewBox="0 0 62 62">
+  <defs>
+    <clipPath id="clip-path">
+      <circle id="Ellipse_7" data-name="Ellipse 7" cx="31" cy="31" r="31" transform="translate(746 1250)" fill="#fefaf3" stroke="#d62300" stroke-width="1"/>
+    </clipPath>
+  </defs>
+  <g id="Mask_Group_1" data-name="Mask Group 1" transform="translate(-746 -1250)" clip-path="url(#clip-path)">
+    <g id="Group_7" data-name="Group 7" transform="translate(738.658 1250)">
+      <path id="Path_12" data-name="Path 12" d="M10,4H41V66H10Z" transform="translate(13.25 -4)" fill="#fff"/>
+      <path id="Path_13" data-name="Path 13" d="M11.333,4h15.5V66h-15.5A10.337,10.337,0,0,1,1,55.667V14.333A10.337,10.337,0,0,1,11.333,4Z" transform="translate(-1 -4)" fill="#234792"/>
+      <path id="Path_14" data-name="Path 14" d="M10.333,0h15.5V62h-15.5A10.337,10.337,0,0,1,0,51.667V10.333A10.337,10.337,0,0,1,10.333,0Z" transform="translate(77.5 62) rotate(180)" fill="#c83b3d"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,111 @@
+﻿@page "/OrderType"
+@using System.Text.Json.Nodes
+
+@inject NavigationManager NavigationManager
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject AppParamService AppParamService
+@inject TranslationService TranslationService
+
+<PageTitle>Order Type</PageTitle>
+
+<section class="order-type-section">
+
+    <div class="payment-card-logos">
+        <img src="images/bk/icon_visa.svg" />
+        <img src="images/bk/icon_mc.svg" />
+    </div>
+
+    <img src="Images/bk/logo_bk.svg" class="logo-default" />
+
+    <h1>@TranslationService["OrderType.ttlWelcome"]</h1>
+    <p class="lead">@TranslationService["OrderType.lblOrderType"]</p>
+
+    <div class="order-type-cards-list">
+
+        <div class="card card-selection" @onclick="() => HandleOrderType(1)">
+            <img src="Images/BK/icon_eat_in.png" />
+            <h4>
+                @TranslationService["OrderType.lblEatIn"]
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="var(--color-darkest)" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm29.66,109.66-40,40a8,8,0,0,1-11.32-11.32L140.69,128,106.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,157.66,133.66Z"></path></svg>
+            </h4>
+        </div>
+
+        <div class="card card-selection" @onclick="() => HandleOrderType(2)">
+            <img src="Images/BK/icon_take_away.png" />
+            <h4>
+                @TranslationService["OrderType.lblTakeOut"]
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="var(--color-darkest)" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm29.66,109.66-40,40a8,8,0,0,1-11.32-11.32L140.69,128,106.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,157.66,133.66Z"></path></svg>
+            </h4>
+        </div>
+
+    </div>
+
+    <p class="lead text-center mb-1 mt-5">@TranslationService["OrderType.ttlChooseLanguage"]</p>
+
+    <div class="choose-language">
+        <button type="button" class="@(TranslationService.CurrentLanguage == "en" ? "active" : "")" @onclick='() => SetLanguage("en")'>
+            <img src="Images/bk/icon_lang_en.svg" />
+        </button>
+        <button type="button" class="@(TranslationService.CurrentLanguage == "fr" ? "active" : "")" @onclick='() => SetLanguage("fr")'>
+            <img src="Images/bk/icon_lang_fr.svg" />
+        </button>
+    </div>
+
+</section>
+
+@code {
+
+    #region Declaration
+
+    private bool vIsRemoteDevice = false;
+    private JsonObject oSettings;
+    private JsonObject oBasket;
+
+    #endregion
+
+    protected override async Task OnInitializedAsync()
+    {
+        oSettings = SettingsService.GetSettings();
+        oBasket = BasketService.GetBasket();
+        TranslationService.OnChange += StateHasChanged;
+        //await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+        await TranslationService.SetLanguage("en");
+    }
+
+    private async Task HandleOrderType(int pOrderType)
+    {
+        try
+        {
+            // oBasket["OrderType"] = pOrderType;
+            // AppParamService.vOrderType = pOrderType;
+
+            await BasketService.UpdateOrderTypeAsync(pOrderType);
+
+            if (oSettings["App.Order.PriceLevel"].GetValue<bool>())
+            {
+                BasketService.RemoveAllItemsAsync();
+            }
+
+            NavigationManager.NavigateTo("Menu");
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+    private async Task SetLanguage(string pLang)
+    {
+        if (pLang != TranslationService.CurrentLanguage)
+            await TranslationService.SetLanguage(pLang);
+    }
+
+    public void Dispose()
+     {
+         TranslationService.OnChange -= StateHasChanged;
+     }
+
+}
+
+

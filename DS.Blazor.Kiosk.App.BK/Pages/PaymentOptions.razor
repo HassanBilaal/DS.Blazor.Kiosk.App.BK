@@ -1,0 +1,135 @@
+﻿@page "/PaymentOptions"
+
+@inject NavigationManager NavigationManager
+@inject AppParamService AppParamService
+@inject BasketService BasketService
+@inject SettingsService SettingsService 
+@inject POSMicrosService POSMicrosService
+@inject TranslationService TranslationService
+
+<PageTitle>Payment Options</PageTitle>
+
+@if(vIsLoading){
+    <div class="loader-container">
+        <h2>@TranslationService["Loader.ttlPleaseWait"]<span class="text-secondary">...</span></h2>
+        <img src="images/bk/loader.svg" />
+        <h3>@TranslationService["Loader.lblValidationOrder"]</h3>
+    </div>
+}
+else
+{
+    <section class="payment-options">
+        <img src="Images/bk/logo_bk.svg" class="logo-default" />
+        <h2>@((MarkupString)TranslationService["Payment.ttlChoosePaymentOption"])</h2>
+        <div class="order-type-cards-list">
+
+            @if (vEnabledCardPayment)
+            {
+                <div class="card card-selection pt-3" @onclick="() => HandlePaymentSelection(vCardPaymentType)">@* 4 for mips *@
+                    <img src="Images/BK/icon_credit_card.png" />
+                    <h4 class="py-2">
+                        @TranslationService["Payment.lblCreditCard"]
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="var(--color-darkest)" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm29.66,109.66-40,40a8,8,0,0,1-11.32-11.32L140.69,128,106.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,157.66,133.66Z"></path></svg>
+                    </h4>
+                </div>
+            }
+
+            @if (vEnabledQRPayment)
+            {
+                <div class="card card-selection pt-3" @onclick="() => HandlePaymentSelection(vQRPaymentType)">
+                    <img src="Images/BK/icon_qr_code.png" />
+                    <h4 class="py-2">
+                        @TranslationService["Payment.lblQRCode"]
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="var(--color-darkest)" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm29.66,109.66-40,40a8,8,0,0,1-11.32-11.32L140.69,128,106.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,157.66,133.66Z"></path></svg>
+                    </h4>
+                </div>
+            }
+
+        </div>
+    </section>
+}
+
+@code {
+
+    private JsonObject? oSettings;
+    private JsonObject? oBasket;
+    private bool vIsLoading = true;
+    private int vCardPaymentType = 0;
+    private int vQRPaymentType = 0;
+    private bool vEnabledCardPayment = false;
+    private bool vEnabledQRPayment = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            oSettings = SettingsService.GetSettings();
+            oBasket = BasketService.GetBasket();
+
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+
+            bool vIsPaymentEnabled = oSettings["Payment"]!.GetValue<bool>();
+            bool vIsOrderPlacementEnabled = oSettings["App.Order.EnablePlacement"]!.GetValue<bool>();
+            bool vIsPrintEnabled = oSettings["App.Print"]!.GetValue<bool>();
+            bool vIsAutoPrintEnabled = oSettings["App.Order.Success.AutoPrintReciept"]!.GetValue<bool>();
+
+            await BasketService.UpdateStatusAsync(3);
+
+            if (!vIsPaymentEnabled) 
+            {
+                if (vIsOrderPlacementEnabled)
+                {
+                    NavigationManager.NavigateTo($"PlaceOrder/{oSettings["App.Order.POSType"]!.GetValue<int>()}");
+                }
+                else if (AppParamService.vIsEmbeded && vIsPrintEnabled && vIsAutoPrintEnabled)
+                {
+                    NavigationManager.NavigateTo("PrintReceipt");
+                }
+            }
+            else
+            {
+                if (oSettings["Payment.TJ.JunctionAtPOS"]!.GetValue<bool>())
+                {
+                    vEnabledCardPayment = true;
+                    vCardPaymentType = 3;
+                }
+                else if (oSettings["Payment.MIPS"]!.GetValue<bool>())
+                {
+                    if (oSettings["Payment.MIPS.EnableCardPayment"]!.GetValue<bool>())
+                    {
+                        vEnabledCardPayment = true;
+                        vCardPaymentType = 4;
+                    }
+                    if (oSettings["Payment.MIPS.EnableQrPayment"]!.GetValue<bool>())
+                    {
+                        vEnabledQRPayment = true;
+                        vQRPaymentType = 5;
+                    }
+                }
+            }
+
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+        finally
+        {
+            vIsLoading = false;
+        }
+    }
+
+    public void HandlePaymentSelection(int pPaymentType)
+    {
+        try
+        {
+            NavigationManager.NavigateTo($"Payment/{pPaymentType}");
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+}

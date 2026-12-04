@@ -1,0 +1,20 @@
+﻿<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+    </Found>
+    <NotFound>
+        @inject NavigationManager NavigationManager
+        <LayoutView Layout="@typeof(MainLayout)">
+            <section class="section-error">
+                <div class="container">
+                    <div class="content">
+                        <img class="mt-4" src="Images/img_error.png" width="80" />
+                        <h1 class="mt-4 mb-4 fs-1">404</h1>
+                        <p class="mb-2">Could not found the page</p>
+                        <p class="error-msg mb-5">Sorry, there's nothing at this address. Please recheck your URL.</p>
+                    </div>
+                </div>
+            </section>
+        </LayoutView>
+    </NotFound>
+</Router>

@@ -1,0 +1,93 @@
+<svg width="260" height="260" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(130,130)">
+            <!-- Orbit scale animation (breathing) -->
+            <g>
+                <animateTransform attributeName="transform"
+                                  type="scale"
+                                  values="1;1.2;1"
+                                  dur="2.5s"
+                                  repeatCount="indefinite" />
+
+                <!-- Rotating dots -->
+                <g>
+                    <animateTransform attributeName="transform"
+                                      type="rotate"
+                                      from="0"
+                                      to="360"
+                                      dur="3s"
+                                      repeatCount="indefinite" />
+
+                    <!-- Dot elements -->
+                    <circle r="4" fill="#D8C6B0" transform="rotate(30) translate(0,-90)" />
+                    <circle r="6" fill="#D8C6B0" transform="rotate(60) translate(0,-90)" />
+                    <circle r="8" fill="#D8C6B0" transform="rotate(90) translate(0,-90)" />
+                    <circle r="10" fill="#D8C6B0" transform="rotate(120) translate(0,-90)" />
+                    <circle r="12" fill="#D8C6B0" transform="rotate(150) translate(0,-90)" />
+                    <circle r="10" fill="#D8C6B0" transform="rotate(180) translate(0,-90)" />
+                    <circle r="8" fill="#D8C6B0" transform="rotate(210) translate(0,-90)" />
+                    <circle r="6" fill="#D8C6B0" transform="rotate(240) translate(0,-90)" />
+                    <circle r="4" fill="#D8C6B0" transform="rotate(270) translate(0,-90)" />
+                </g>
+            </g>
+        </g>
+
+        <g transform="scale(0.35) translate(240, 240)">
+            <g transform="translate(-321 -548)">
+                <circle cx="130" cy="130" r="200" transform="translate(321 548)" fill="#ff8732" />
+            </g>
+
+            <g id="Group_40" data-name="Group 40" transform="scale(2) translate(-609 -690)">
+                <g id="Path_26" data-name="Path 26" transform="translate(683.94 747.823)" fill="#fefaf3">
+                    <path d="M 49.54370880126953 50.7080192565918 L 47.96736145019531 50.7080192565918 L 5.125709533691406 50.7080192565918 L 3.549359798431396 50.7080192565918 L 3.385219812393188 49.14023590087891 L -1.740490198135376 0.1822177171707153 L -1.942780256271362 -1.750002264976501 L -2.301025432416282e-07 -1.750002264976501 L 53.09305953979492 -1.750002264976501 L 55.03583908081055 -1.750002264976501 L 54.83354949951172 0.1822177171707153 L 49.70785140991211 49.14023590087891 L 49.54370880126953 50.7080192565918 Z" stroke="none" />
+                    <path d="M 0 -3.814697265625e-06 L 5.125698089599609 48.9580192565918 L 47.96736145019531 48.9580192565918 L 53.09305953979492 -3.814697265625e-06 L 0 -3.814697265625e-06 M -3.885570526123047 -3.500003814697266 L 56.97863006591797 -3.500003814697266 L 51.12004852294922 52.4580192565918 L 1.973011016845703 52.4580192565918 L -3.885570526123047 -3.500003814697266 Z" stroke="none" fill="#ff8732" />
+                </g>
+                <g id="Group_60" data-name="Group 60" transform="translate(614 706)">
+                    <g id="Path_25" data-name="Path 25" transform="translate(0 20.841)" fill="#fefaf3">
+                        <path d="M 43.65664291381836 71.69002532958984 L 41.96400833129883 71.69002532958984 L 2.331330060958862 71.69002532958984 L 0.6386967897415161 71.69002532958984 L 0.5822967886924744 69.99832153320312 L -1.749036550521851 0.05830155313014984 L -1.809303164482117 -1.749998450279236 L -3.217230869267951e-06 -1.749998450279236 L 44.29535293579102 -1.749998450279236 L 46.10465240478516 -1.749998450279236 L 46.04438400268555 0.05830155313014984 L 43.71303939819336 69.99832153320312 L 43.65664291381836 71.69002532958984 Z" stroke="none" />
+                        <path d="M 0 0 L 2.331336975097656 69.94002532958984 L 41.96401214599609 69.94002532958984 L 44.29534912109375 0 L 0 0 M -3.618614196777344 -3.5 L 47.91396331787109 -3.5 L 45.34928894042969 73.44002532958984 L -1.053939819335938 73.44002532958984 L -3.618614196777344 -3.5 Z" stroke="none" fill="#ff8732" />
+                    </g>
+                    <g id="Rectangle_22" data-name="Rectangle 22" transform="translate(0 11.516)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="44.295" height="6.994" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="47.795" height="10.494" fill="none" />
+                    </g>
+                    <g id="Rectangle_23" data-name="Rectangle 23" transform="translate(18.651 0)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="5.828" height="6.994" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="9.328" height="10.494" fill="none" />
+                    </g>
+                </g>
+                <g id="Group_39" data-name="Group 39" transform="translate(689.769 719.847)">
+                    <g id="Rectangle_24" data-name="Rectangle 24" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="6.994" height="24.479" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="10.494" height="27.979" fill="none" />
+                    </g>
+                    <g id="Rectangle_25" data-name="Rectangle 25" transform="translate(11.657 8.16)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="6.994" height="16.319" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="10.494" height="19.819" fill="none" />
+                    </g>
+                    <g id="Rectangle_26" data-name="Rectangle 26" transform="translate(23.313)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="6.994" height="24.479" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="10.494" height="27.979" fill="none" />
+                    </g>
+                    <g id="Rectangle_27" data-name="Rectangle 27" transform="translate(34.97 10.491)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="6.994" height="13.988" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="10.494" height="17.488" fill="none" />
+                    </g>
+                </g>
+                <g id="Group_38" data-name="Group 38" transform="translate(636.148 754.817)">
+                    <g id="Rectangle_19" data-name="Rectangle 19" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <path d="M17.485,0H29.142A17.485,17.485,0,0,1,46.627,17.485v0a0,0,0,0,1,0,0H0a0,0,0,0,1,0,0v0A17.485,17.485,0,0,1,17.485,0Z" stroke="none" />
+                        <path d="M19.235-1.75h8.157A20.985,20.985,0,0,1,48.377,19.235v0a0,0,0,0,1,0,0H-1.75a0,0,0,0,1,0,0v0A20.985,20.985,0,0,1,19.235-1.75Z" fill="none" />
+                    </g>
+                    <g id="Rectangle_20" data-name="Rectangle 20" transform="translate(0 20.982)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <rect width="46.627" height="9.325" stroke="none" />
+                        <rect x="-1.75" y="-1.75" width="50.127" height="12.825" fill="none" />
+                    </g>
+                    <g id="Rectangle_21" data-name="Rectangle 21" transform="translate(46.627 41.964) rotate(180)" fill="#fefaf3" stroke="#ff8732" stroke-width="3.5">
+                        <path d="M9.325,0H37.3a9.325,9.325,0,0,1,9.325,9.325v0a0,0,0,0,1,0,0H0a0,0,0,0,1,0,0v0A9.325,9.325,0,0,1,9.325,0Z" stroke="none" />
+                        <path d="M11.075-1.75H35.551A12.825,12.825,0,0,1,48.377,11.075v0a0,0,0,0,1,0,0H-1.75a0,0,0,0,1,0,0v0A12.825,12.825,0,0,1,11.075-1.75Z" fill="none" />
+                    </g>
+                </g>
+            </g>
+
+        </g>
+    </svg>

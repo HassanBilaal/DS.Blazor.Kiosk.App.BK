@@ -1,0 +1,47 @@
+﻿@page "/PlaceOrderSuccess"
+
+@using Microsoft.AspNetCore.Components
+@inject TranslationService TranslationService
+@inject AppParamService AppParamService
+@inject SettingsService SettingsService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Place Order Success</PageTitle>
+
+<section class="place-order">
+    <img src="Images/bk/logo_bk.svg" class="logo-default" />
+    <h2>@TranslationService["PlaceOrder.ttlThankYou"]</h2>
+
+    <div class="order-number">
+        <h3>@TranslationService["PlaceOrder.lblOrderNo"]</h3>
+        <h1>@AppParamService.vPOSOrderID</h1>
+    </div>
+
+    @if (AppParamService.vOrderType == 1)
+    {
+        <h3>@((MarkupString)TranslationService["PlaceOrder.lblGetOrderEatInInstructions"])</h3>
+    }
+    else if (AppParamService.vOrderType == 2)
+    {
+        <h3>@((MarkupString)TranslationService["PlaceOrder.lblGetOrderTakeOutInstructions"])</h3>
+    }
+
+</section>
+
+@code {
+    private JsonObject oSettings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        oSettings = SettingsService.GetSettings();
+
+        TranslationService.OnChange += StateHasChanged;
+        await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+
+        @if (!AppParamService.vIsEmbeded || !oSettings["App.Print"].GetValue<bool>())
+        {
+            Utility.AutoBackToHome(oSettings, AppParamService.vClientID, NavigationManager);
+        }
+
+    }
+}

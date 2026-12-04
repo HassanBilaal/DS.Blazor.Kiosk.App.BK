@@ -1,0 +1,113 @@
+﻿@page "/PrintProofOfPayment"
+@inject TranslationService TranslationService
+@inject SettingsService SettingsService
+@inject BasketService BasketService
+@inject PrintService PrintService
+@inject NavigationManager NavigationManager
+@inject LogService LogService
+@inject AppParamService AppParamService
+@inject IJSRuntime JS
+
+<PageTitle>Print Proof Of Payment</PageTitle>
+
+@if (vIsLoading)
+{
+    <div class="loader-container">
+        <h2>@TranslationService["PrintProofOfPayment.ttlLoader"]<span class="text-secondary">...</span></h2>
+        <img src="images/bk/loader.svg" />
+        <h3>@TranslationService["PrintProofOfPayment.lblLoader"]</h3>
+    </div>
+}
+else
+{
+    <section class="place-order">
+        <img src="Images/bk/logo_bk.svg" class="logo-default" />
+        <h2 class="text-danger">@TranslationService["PrintProofOfPayment.ttlFailed"]</h2>
+        <div class="order-number">
+            <h3 class="h4">@TranslationService["PrintProofOfPayment.lblSuccess"]</h3>
+        </div>
+
+        <div class="d-flex gap-3">
+            <NavLink href="@Utility.GetClientHomeURL(AppParamService.vClientID)" class="btn btn-outline-primary">@TranslationService["Button.StartOver"]</NavLink>
+        </div>
+    </section>
+}
+
+@code {
+    #region Declaration
+
+    // [Parameter] public int pPOSType { get; set; }
+
+    private JsonObject oSettings;
+    private JsonObject oBasket;
+    private bool vIsLoading = true;
+
+    private DotNetObjectReference<PrintProofOfPayment> oObjRef;
+
+    #endregion
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+            oSettings = SettingsService.GetSettings();
+            oBasket = BasketService.GetBasket();
+
+            oObjRef = DotNetObjectReference.Create(this);
+
+            await JS.InvokeVoidAsync("RegisterDotNetRef", oObjRef);
+            if (AppParamService.vPaidThrough == 4 || AppParamService.vPaidThrough == 5)
+            {
+                AppParamService.vPaymentResponse = oBasket["PaymentResponse"]["MIPS"].ToJsonString();
+            }
+
+            string vPrintData = await PrintService.GetPrintProofOfPaymentText(oSettings, oBasket, AppParamService.vBasketID);
+            await LogService.LogPostAsync(3, "PrintProofOfPayment()", "Print", "REQUEST: Print Proof Of Payment", new { Printer = oSettings["App.Print.PrinterName"], PrintDate = vPrintData }, AppParamService.vBasketID);
+            await JS.InvokeVoidAsync("Device.PrintReceipt", vPrintData.ToString(), oSettings["App.Print.PrinterName"], "PrintProofOfPaymentCallBack");
+
+        }
+        catch (Exception ex)
+        {
+            await LogService.LogPostAsync(1, "PrintProofOfPayment()", "Print", "ERROR: Print Proof Of Payment", ex, AppParamService.vBasketID);
+            NavigationManager.NavigateTo($"PrintProofOfPaymentFailed?Message={Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+
+    [JSInvokable("PrintProofOfPaymentCallBack")]
+    public async Task PrintProofOfPaymentCallBack(string pIsSuccess, string pMessage)
+    {
+        try
+        {
+            await LogService.LogPostAsync(3, "PrintProofOfPayment()", "Print", "RESPONSE: Print Proof Of Payment", pMessage, AppParamService.vBasketID);
+            bool vIsSuccess = pIsSuccess.Trim().ToLower() == "true";
+
+            if (vIsSuccess)
+            {
+                vIsLoading = false;
+                Utility.AutoBackToHome(oSettings, AppParamService.vClientID, NavigationManager);
+            }
+            else
+            {
+                throw new Exception(pMessage);
+            }
+
+            StateHasChanged();
+
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            await LogService.LogPostAsync(1, "PrintProofOfPayment()", "Print", "ERROR: Print Proof Of Payment", ex, AppParamService.vBasketID);
+            NavigationManager.NavigateTo($"PrintProofOfPaymentFailed?Message={Uri.EscapeDataString(ex.Message)}");
+        }
+    }
+
+
+    void Dispose()
+    {
+        oObjRef?.Dispose();
+    }
+
+}

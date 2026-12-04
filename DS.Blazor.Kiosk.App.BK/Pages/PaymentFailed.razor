@@ -1,0 +1,70 @@
+﻿@page "/PaymentFailed"
+
+@inject TranslationService TranslationService
+@inject NavigationManager NavigationManager
+@inject AppParamService AppParamService
+@inject FiscalizeMRAService FiscalizeMRAService
+@inject BasketService BasketService
+@inject SettingsService SettingsService
+
+<PageTitle>Place Order Failed</PageTitle>
+
+@if (vIsLoading)
+{
+    <div class="loader-container">
+        <h2>@TranslationService["Loader.ttlPleaseWait"]<span class="text-secondary">...</span></h2>
+        <img src="images/bk/loader.svg" />
+    </div>
+}
+else
+{
+    <section class="place-order">
+        <img src="Images/bk/logo_bk.svg" class="logo-default" />
+        <h2 class="text-danger">@TranslationService["Payment.ttlFailed"]</h2>
+        <div class="order-number">
+            <h3 class="h4">@TranslationService["Payment.lblFailed"]</h3>
+            <p class="text-danger mt-3">@ErrorMessage</p>
+        </div>
+        <div class="d-flex gap-3">
+            <NavLink href="@(vRetryURL)" class="btn btn-primary">@TranslationService["Button.Retry"]</NavLink>
+            <NavLink href="@Utility.GetClientHomeURL(AppParamService.vClientID)" class="btn btn-outline-primary">@TranslationService["Button.StartOver"]</NavLink>
+        </div>
+    </section>
+}
+
+@code {
+    string? ErrorMessage { get; set; }
+    string? vRetryURL = "";
+    bool vIsLoading = true;
+    JsonObject? oSettings;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            TranslationService.OnChange += StateHasChanged;
+            await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+
+            oSettings = SettingsService.GetSettings();
+            ErrorMessage = Utility.GetQueryStringValue(NavigationManager.Uri, "Message");
+
+            if (oSettings["Fiscalization"].GetValue<bool>() && AppParamService.vIsFiscalInvoiceGenerated)
+            {
+                NavigationManager.NavigateTo($"FiscalInvoiceRefund?Message={ErrorMessage}");
+            }
+
+            vRetryURL = oSettings["Fiscalization"]!.GetValue<bool>() ? "FiscalInvoiceGenerate" : $"Payment/{AppParamService.vPaidThrough}";
+        }
+        catch (Exception ex)
+        {
+            await BasketService.UpdateBasketErrorAsync(ex);
+            throw;
+            //NavigationManager.NavigateTo($"FiscalInvoiceRefundFailed?Message={ErrorMessage}, {ex.Message}");
+        }
+        finally
+        {
+            vIsLoading = false;
+        }
+    }
+}
