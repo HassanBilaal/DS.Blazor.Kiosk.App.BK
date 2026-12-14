@@ -46,7 +46,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                                         </v2:transact>
                                     </soapenv:Body>
                                 </soapenv:Envelope>");
-                string vURL = oSettings["Payment.FNB.BaseUrl"].ToString();
+                string vURL = oSettings["Payment.FNB.BaseUrl"]!.ToString();
 
                 var vXMLContent = new StringContent(oBody.ToString(), Encoding.UTF8, "application/xml");
 

@@ -8,8 +8,8 @@ namespace DS.Blazor.Kiosk.Data.Services
         private readonly HttpClient _httpClient;
         private AppParamService _appParamService;
         private LogService _logService;
-        private JsonObject oSettings;
-        private JsonObject oTradingHours;
+        private JsonObject? oSettings;
+        private JsonObject? oTradingHours;
 
         public SettingsService(HttpClient httpClient, AppParamService appParamService, LogService logService)
         {
@@ -27,16 +27,16 @@ namespace DS.Blazor.Kiosk.Data.Services
                     JsonObject oAppInfo = await DownloadAppInfoAsync(_appParamService.vAppType, _appParamService.vAppVersion);
                     if (oAppInfo != null)
                     {
-                        _appParamService.vAppID = oAppInfo["vID"].GetValue<int>();
-                        _appParamService.vServerURL = oAppInfo["vServerURL"].ToString();
-                        _appParamService.vBaseURL = oAppInfo["vBaseURL"].ToString();
+                        _appParamService.vAppID = oAppInfo["vID"]!.GetValue<int>();
+                        _appParamService.vServerURL = oAppInfo["vServerURL"]!.ToString();
+                        _appParamService.vBaseURL = oAppInfo["vBaseURL"]!.ToString();
                     }
                 }
 
                 string vURL = $"{_appParamService.vServerURL}Setting/Package/Device/Read?pPackageID={pPackageID}&pStoreID={pStoreID}&pDeviceID={pDeviceID}";
                 string vStringResponse = await _httpClient.GetStringAsync(vURL);
-                oSettings = JsonNode.Parse(vStringResponse).AsObject();
-                _appParamService.vIsLoggingEnabled = oSettings["App.Log"].GetValue<bool>();
+                oSettings = JsonNode.Parse(vStringResponse)!.AsObject();
+                _appParamService.vIsLoggingEnabled = oSettings["App.Log"]!.GetValue<bool>();
                 _ = _logService.LogPostAsync(3, "DownloadSettingsAsync()", "Settings", $"RESPONSE: Download Settings, PKG:{pPackageID}, STR:{pStoreID}", "Settings have been downloaded successfully.", _appParamService.vBasketID);
             }
             catch (Exception ex)
@@ -59,7 +59,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 _ = _logService.LogPostAsync(3, "DownloadAppInfoAsync()", "App Info", "REQUEST: Download App Info", new { URL = vURL, Body = new { } }, _appParamService.vBasketID);
                 string vStringResponse = await _httpClient.GetStringAsync(vURL);
                 _ = _logService.LogPostAsync(3, "DownloadAppInfoAsync()", "App Info", "RESPONSE: Download App Info", vStringResponse, _appParamService.vBasketID);
-                return JsonNode.Parse(vStringResponse).AsObject();
+                return JsonNode.Parse(vStringResponse)!.AsObject();
             }
             catch (Exception ex)
             {
@@ -76,7 +76,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 _ = _logService.LogPostAsync(3, "DownloadAppInfoAsync()", "Trading Hours", "REQUEST: Download Trading Hours", new { URL = vURL, Body = new { } }, _appParamService.vBasketID);
                 string vStringResponse = await _httpClient.GetStringAsync(vURL);
                 _ = _logService.LogPostAsync(1, "DownloadTradingHoursAsync()", "Trading Hours", "RESPONSE: Download Trading Hours", vStringResponse, _appParamService.vBasketID);
-                oTradingHours = JsonNode.Parse(vStringResponse).AsObject();
+                oTradingHours = JsonNode.Parse(vStringResponse)!.AsObject();
             }
             catch (Exception ex)
             {
@@ -85,7 +85,7 @@ namespace DS.Blazor.Kiosk.Data.Services
             }
         }
 
-        public JsonObject GetTradingHours()
+        public JsonObject? GetTradingHours()
         {
             return oTradingHours;
         }

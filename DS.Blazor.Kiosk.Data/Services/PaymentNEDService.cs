@@ -42,7 +42,7 @@ namespace DS.Blazor.Kiosk.Data.Services
 
                 _ = _logService.LogPostAsync(3, "PayNED()", "NED Payment", "RESPONSE: NED Payment", vResponse, _appParamService.vBasketID);
 
-                JsonObject oResponse = JsonNode.Parse(vResponse).AsObject();
+                JsonObject oResponse = JsonNode.Parse(vResponse)!.AsObject();
                 if (oResponse?["Result"] is JsonObject oResult)
                 {
                     if (int.TryParse(oResult["Code"]?.ToString(), out int code) && code != 0)

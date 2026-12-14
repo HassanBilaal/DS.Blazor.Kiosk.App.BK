@@ -2557,6 +2557,7 @@ table p.label {
     padding: 0;
 }
 
+
 /*==============================
         Media queries
 ================================*/
@@ -2614,6 +2615,8 @@ table p.label {
         font-size: 18px;
     }
 }
+
+
 
 @media (max-width:768px) {
     .items-page .list-card-brands li, .list-card-categories li {

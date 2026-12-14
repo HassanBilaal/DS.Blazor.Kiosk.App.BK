@@ -41,7 +41,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 oSettings = _settingsService.GetSettings();
                 oBasket = _basketService.GetBasket();
 
-                if (oSettings["App.Order.PriceLevel"].GetValue<bool>())
+                if (oSettings["App.Order.PriceLevel"]!.GetValue<bool>())
                 {
                     string vPriceLevel = Utility.GetPriceLevel(_appParamService.vOrderType, _settingsService);
                     vMicrosPriceLevel = (vPriceLevel == "vPrice2") ? "2" :
@@ -54,7 +54,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 StringBuilder oPartialPaymentTotal = new StringBuilder();
 
                 int vDeliveryFeeCode = 0;
-                int vCheckOrderType = oSettings["POS.Micros.CheckOrderType"].GetValue<int>();
+                int vCheckOrderType = oSettings["POS.Micros.CheckOrderType"]!.GetValue<int>();
 
                 switch (_appParamService.vOrderType)/*oBasket["OrderType"].GetValue<int>()*/
                 {
@@ -75,22 +75,22 @@ namespace DS.Blazor.Kiosk.Data.Services
                         oDeliveryCheckInfoLines.Append($"<string>{oBasket["DeliveryOption"]}</string>");
                         oDeliveryCheckInfoLines.Append($"<string>Payment {oBasket["PaymentMethod"]}</string>");
 
-                        vDeliveryFeeCode = oBasket["OverrideDeliveryFeeCode"].GetValue<int>() > 0 ? oBasket["OverrideDeliveryFeeCode"].GetValue<int>() : oBasket["DeliveryFeeCode"].GetValue<int>();
+                        vDeliveryFeeCode = oBasket["OverrideDeliveryFeeCode"]!.GetValue<int>() > 0 ? oBasket["OverrideDeliveryFeeCode"]!.GetValue<int>() : oBasket!["DeliveryFeeCode"]!.GetValue<int>();
                         break;
                     case 5: // Own Delivery
                         oCheckInfoLines.Append("<string>OWN-DELIVERY</string>");
                         vCheckOrderType = 3;
-                        oDeliveryCheckInfoLines.Append(GetDeliveryAddress(oBasket["DeliveryAddress"].ToString()));
-                        vDeliveryFeeCode = oBasket["DeliveryFeeCode"].GetValue<int>();
+                        oDeliveryCheckInfoLines.Append(GetDeliveryAddress(oBasket["DeliveryAddress"]!.ToString()));
+                        vDeliveryFeeCode = oBasket["DeliveryFeeCode"]!.GetValue<int>();
                         break;
                 }
 
-                if (!string.IsNullOrEmpty(oBasket["CustomerPhone"].ToString()))
+                if (!string.IsNullOrEmpty(oBasket["CustomerPhone"]!.ToString()))
                 {
                     oCheckInfoLines.Append($"<string>{oBasket["CustomerPhone"]}</string>");
                 }
 
-                if (!string.IsNullOrEmpty(oBasket["CustomerName"].ToString()))
+                if (!string.IsNullOrEmpty(oBasket["CustomerName"]!.ToString()))
                 {
                     oCheckInfoLines.Append($"<string>{oBasket["CustomerName"]}</string>");
                 }
@@ -102,7 +102,7 @@ namespace DS.Blazor.Kiosk.Data.Services
 
                 if (_appParamService.vOrderType != 3 && _appParamService.vOrderType != 4)
                 {
-                    oPartialPaymentTotal.Append(oBasket["Basket"]?["GrandTotal"]?.GetValue<double>().ToString("F2").Replace('.', oSettings["POS.Micros.DecimalSeparator"].GetValue<char>()));
+                    oPartialPaymentTotal.Append(oBasket["Basket"]?["GrandTotal"]?.GetValue<double>().ToString("F2").Replace('.', oSettings["POS.Micros.DecimalSeparator"]!.GetValue<char>()));
                 }
                 else
                 {
@@ -130,7 +130,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                                                                             {oCheckInfoLines}
                                                                             <EventObjectNum>0</EventObjectNum>
                                                                         </pGuestCheck>
-                                                                        {GetOrderItemsXML(oBasket["Basket"]["Items"].AsArray())}
+                                                                        {GetOrderItemsXML(oBasket["Basket"]!["Items"]!.AsArray())}
                                                                         <pSvcChargeEx>
                                                                             <SvcChgObjectNum>{vDeliveryFeeCode}</SvcChgObjectNum>
                                                                         </pSvcChargeEx>
@@ -286,17 +286,17 @@ namespace DS.Blazor.Kiosk.Data.Services
                 StringBuilder vNormalItemsXml = new StringBuilder("<ppMenuItemsEx>");
                 StringBuilder vPlatterItemsXml = new StringBuilder("<ppComboMealsEx>");
 
-                foreach (JsonObject oItem in pBasketItems)
+                foreach (JsonObject? oItem in pBasketItems)
                 {
-                    if (oBasket["OrderType"].GetValue<int>() == 1 && _appParamService.vClientID == 1)
+                    if (oBasket!["OrderType"]!.GetValue<int>() == 1 && _appParamService.vClientID == 1)
                     {
                         vNormalItemsXml.Append(GetTableNoItemXML());
                     }
-                    if (oItem["NodeType"].GetValue<int>() == 1)
+                    if (oItem!["NodeType"]!.GetValue<int>() == 1)
                     {
                         vNormalItemsXml.Append($@"
                             <SimphonyPosApi_MenuItemEx>
-                                {GenerateCondimentsXml(oItem, oItem["ItemID"].GetValue<int>())}
+                                {GenerateCondimentsXml(oItem, oItem!["ItemID"]!.GetValue<int>())}
                                 <MenuItem> <!--{oItem["ItemName"]}-->
                                     <ItemDiscount>
                                         <SimphonyPosApi_DiscountEx>
@@ -312,16 +312,16 @@ namespace DS.Blazor.Kiosk.Data.Services
                                 </MenuItem>
                             </SimphonyPosApi_MenuItemEx>");
                     }
-                    else if (oItem["NodeType"].GetValue<int>() == 10)
+                    else if (oItem!["NodeType"]!.GetValue<int>() == 10)
                     {
                             StringBuilder vComboMealMainItem = new StringBuilder();
                             StringBuilder vSideItems = new StringBuilder();
 
-                            foreach (JsonObject oPlatterItem in oItem["AddOns"] as JsonArray)
+                            foreach (JsonObject? oPlatterItem in oItem["AddOns"] as JsonArray)
                             {
-                                if (oPlatterItem["NodeType"].GetValue<int>() == 12)
+                                if (oPlatterItem!["NodeType"]!.GetValue<int>() == 12)
                                 {
-                                    if (oPlatterItem["AddonID"].GetValue<int>() == oItem["MainItemID"].GetValue<int>())
+                                    if (oPlatterItem!["AddonID"]!.GetValue<int>() == oItem!["MainItemID"]!.GetValue<int>())
                                     {
                                         vComboMealMainItem.Append($@"
                                             <MenuItem>
@@ -337,7 +337,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                                                 <MiPriceLevel>1</MiPriceLevel>
                                                 <MiDefinitionSeqNum>1</MiDefinitionSeqNum>
                                             </MenuItem>
-                                            {GenerateCondimentsXml(oItem, oPlatterItem["AddonID"].GetValue<int>())}
+                                            {GenerateCondimentsXml(oItem, oPlatterItem!["AddonID"]!.GetValue<int>())}
                                         ");
                                     }
                                     else
@@ -357,7 +357,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                                                     <MiPriceLevel>1</MiPriceLevel>
                                                     <MiDefinitionSeqNum>1</MiDefinitionSeqNum>
                                                 </MenuItem>
-                                                {GenerateCondimentsXml(oItem, oPlatterItem["AddonID"].GetValue<int>())}
+                                                {GenerateCondimentsXml(oItem, oPlatterItem!["AddonID"]!.GetValue<int>())}
                                             </SimphonyPosApi_MenuItemEx>");
                                     }
                                 }
@@ -499,29 +499,29 @@ namespace DS.Blazor.Kiosk.Data.Services
             vCondimentsXML.Append("<Condiments>");
             bool vIsLastPlatterItem = false;
 
-            if (oItem["NodeType"].GetValue<int>() == 10)
+            if (oItem["NodeType"]!.GetValue<int>() == 10)
             {
-                JsonArray oPlatterItems = new JsonArray(oItem["AddOns"].AsArray().Where(oI => oI["NodeType"].GetValue<int>() == 12).Select(oI => JsonNode.Parse(oI.ToJsonString())!).ToArray());
+                JsonArray oPlatterItems = new JsonArray(oItem!["AddOns"]!.AsArray().Where(oI => oI!["NodeType"]!.GetValue<int>() == 12).Select(oI => JsonNode.Parse(oI!.ToJsonString())!).ToArray());
                 int vLastItemIndex = oPlatterItems.Count - 1;
                 vIsLastPlatterItem = oPlatterItems.IndexOf(oItem) == vLastItemIndex;
             }
 
             if (oItem["AddOns"] is JsonArray oCondiments && oCondiments.Count > 0)
             {
-                foreach (JsonObject oCondiment in oCondiments)
+                foreach (JsonObject? oCondiment in oCondiments)
                 {
 
-                    if (oItem["NodeType"].GetValue<int>() == 1 || (oCondiment["NodeType"].GetValue<int>() == 14 && oCondiment["AddonGroupParentID"].GetValue<int>() == pItemID))
+                    if (oItem["NodeType"]!.GetValue<int>() == 1 || (oCondiment!["NodeType"]!.GetValue<int>() == 14 && oCondiment["AddonGroupParentID"]!.GetValue<int>() == pItemID))
                     {
-                        bool vIsEnableAdjustQuantityAsItem = oSettings["POS.Micros.AdjustCondimentQuantityAsItem"].GetValue<bool>();
+                        bool vIsEnableAdjustQuantityAsItem = oSettings["POS.Micros.AdjustCondimentQuantityAsItem"]!.GetValue<bool>();
                         int vCondimentQuantity = vIsEnableAdjustQuantityAsItem
-                            ? oCondiment["Quantity"].GetValue<int>() * oItem["Quantity"].GetValue<int>()
-                            : oCondiment["Quantity"].GetValue<int>();
+                            ? oCondiment!["Quantity"]!.GetValue<int>() * oItem["Quantity"]!.GetValue<int>()
+                            : oCondiment!["Quantity"]!.GetValue<int>();
 
                         vCondimentsXML.Append($@"<!-- {oCondiment["ItemName"]?.GetValue<string>()} -->
                                 <SimphonyPosApi_MenuItemDefinitionEx>
                                     <ItemDiscount/>
-                                    <MiObjectNum>{oCondiment["MenuItemKey"].GetValue<int>()}</MiObjectNum>
+                                    <MiObjectNum>{oCondiment["MenuItemKey"]!.GetValue<int>()}</MiObjectNum>
                                     <MiOverridePrice/>
                                     <MiReference/>
                                     <MiWeight/>
@@ -535,9 +535,9 @@ namespace DS.Blazor.Kiosk.Data.Services
                 }
             }
 
-            if (oItem["NodeType"].GetValue<int>() == 1 || vIsLastPlatterItem)
+            if (oItem["NodeType"]!.GetValue<int>() == 1 || vIsLastPlatterItem)
             {
-                vCondimentsXML.Append(GetKitchenInstructionsXML(oItem["KitchenInstructions"].ToString()));
+                vCondimentsXML.Append(GetKitchenInstructionsXML(oItem["KitchenInstructions"]!.ToString()));
             }
 
             vCondimentsXML.Append("</Condiments>");
@@ -614,12 +614,9 @@ namespace DS.Blazor.Kiosk.Data.Services
             return vDeliveryAddress;
         }
 
-        private void CheckAndThrowSTSGen2ResponseError(JsonObject pJson)
+        private void CheckAndThrowSTSGen2ResponseError(JsonObject? pJson)
         {
-            string GetFormattedField(string vKey, string vLabel) =>
-                pJson.ContainsKey(vKey) && !string.IsNullOrWhiteSpace(pJson[vKey]?.ToString())
-                    ? $"{vLabel} : {pJson[vKey]?.ToString()},"
-                    : string.Empty;
+            string GetFormattedField(string vKey, string vLabel) => pJson!.ContainsKey(vKey) && !string.IsNullOrWhiteSpace(pJson[vKey]?.ToString()) ? $"{vLabel} : {pJson[vKey]?.ToString()}," : string.Empty;
 
             string vStatus = GetFormattedField("status", "Status");
             string vTitle = GetFormattedField("title", "Title");
@@ -636,10 +633,10 @@ namespace DS.Blazor.Kiosk.Data.Services
 
         private void CheckAndThrowMicrosResponseError(string pXML)
         {
-            XmlDocument oXMLDoc = new();
+            XmlDocument? oXMLDoc = new();
             oXMLDoc.LoadXml(pXML);
 
-            XmlNode successNode = oXMLDoc.SelectSingleNode("//*[local-name()='OperationalResult']/*[local-name()='Success']");
+            XmlNode successNode = oXMLDoc.SelectSingleNode("//*[local-name()='OperationalResult']/*[local-name()='Success']")!;
             if (successNode?.InnerText.Trim().ToLower() == "false")
             {
                 string code = oXMLDoc.SelectSingleNode("//*[local-name()='OperationalResult']/*[local-name()='ErrorCode']")?.InnerText ?? "UnknownCode";

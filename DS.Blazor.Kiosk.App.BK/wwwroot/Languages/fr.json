@@ -17,6 +17,8 @@
   "Menu.lblDrink": "Boisson",
   "Menu.ttlTotal": "Total",
   "Menu.ttlYourOrder": "Votre commande",
+  "Menu.msgItemAdded": "Article ajouté à votre commande!",
+  "Menu.msgItemUpdated": "Article mis à jour!",
 
   "Fiscalization.ttlFailedSTD": "Échec !",
   "Fiscalization.lblInvoiceSTD": "La facture standard est en cours de traitement pour la fiscalisation.",
@@ -71,7 +73,8 @@
   "Button.PayOrder": "Payer la commande",
   "Button.Retry": "Réessayer",
   "Button.PrintProofOfPayment": "Imprimer le justificatif de paiement",
-
   "Button.RetryCRNRefund": "Réessayer le remboursement de l’avoir",
-  "Button.RetryPayment": "Réessayer le paiement"
+  "Button.RetryPayment": "Réessayer le paiement",
+  "Network.msgFailed": "Pas d'accès à Internet ! Veuillez vérifier vos paramètres réseau.",
+  "Network.msgRestored": "De nouveau en ligne ! La connexion a été rétablie."
 }

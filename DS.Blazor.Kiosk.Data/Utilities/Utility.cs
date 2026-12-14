@@ -17,9 +17,14 @@ namespace DS.Blazor.Kiosk.Data.Utilities
             {
                 JsonObject oSettings;
 
+                appParamService.vBasketID = 0;
+
+                //await appParamService.RestoreAsync(jsRuntime);                        // 1. restore saved values
+                //appParamService.UpdateFromQueryParameters(navigationManager);         // 2. query params override
+                //await appParamService.SaveAsync(jsRuntime);                           // 3. save the result
+
                 await jsRuntime.InvokeVoidAsync("SetUITheme", appParamService.vClientID);
 
-                appParamService.vBasketID = 0;
                 appParamService.UpdateFromQueryParameters(navigationManager);
 
                 if (settingsService.GetSettings() == null)
@@ -31,21 +36,21 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
                 if (menuService.GetMenu() == null)
                 {
-                    await menuService.DownloadMenuAsync(oSettings["App.MenuID"].GetValue<int>());
+                    await menuService.DownloadMenuAsync(oSettings!["App.MenuID"]!.GetValue<int>());
                 }
 
                 //App Inactivity
-                bool vIsResetInactiveOrderEnabled = oSettings["App.ResetInActiveOrder"].GetValue<bool>();
-                bool vIsKioskVideoEnabled = oSettings["App.KioskVideo"].GetValue<bool>();
+                bool vIsResetInactiveOrderEnabled = oSettings!["App.ResetInActiveOrder"]!.GetValue<bool>();
+                bool vIsKioskVideoEnabled = oSettings["App.KioskVideo"]!.GetValue<bool>();
 
                 if (vIsResetInactiveOrderEnabled)
                 {
-                    inactivityService.SetTimeout("ResetInActiveOrderTimeout", oSettings["App.ResetInActiveOrder.TimeInterval"].GetValue<int>());
+                    inactivityService.SetTimeout("ResetInActiveOrderTimeout", oSettings["App.ResetInActiveOrder.TimeInterval"]!.GetValue<int>());
                 }
 
                 if (vIsKioskVideoEnabled)
                 {
-                    inactivityService.SetTimeout("KioskVideoTimeout", oSettings["App.KioskVideo.Interval"].GetValue<int>());
+                    inactivityService.SetTimeout("KioskVideoTimeout", oSettings!["App.KioskVideo.Interval"]!.GetValue<int>());
                 }
 
                 if(vIsResetInactiveOrderEnabled || vIsKioskVideoEnabled)
@@ -60,9 +65,7 @@ namespace DS.Blazor.Kiosk.Data.Utilities
             {
                 throw;
             }
-
         }
-
         public static bool GetTradingHoursActiveStatus(JsonObject pTradingHours)
         {
             var oNow = DateTime.Now;
@@ -101,19 +104,17 @@ namespace DS.Blazor.Kiosk.Data.Utilities
             }
             return false;
         }
-
         public static string GetPriceLevel(int pOrderType, SettingsService SettingsService)
         {
             JsonObject oSettings = SettingsService.GetSettings();
             return pOrderType switch
             {
-                1 => oSettings["App.Order.PriceLevel.Eat-In"].ToString(),
-                2 => oSettings["App.Order.PriceLevel.Take-Out"].ToString(),
-                3 => oSettings["App.Order.PriceLevel.Collection"].ToString(),
-                _ => oSettings["App.Order.PriceLevel.Delivery"].ToString(),
+                1 => oSettings!["App.Order.PriceLevel.Eat-In"]!.ToString(),
+                2 => oSettings!["App.Order.PriceLevel.Take-Out"]!.ToString(),
+                3 => oSettings!["App.Order.PriceLevel.Collection"]!.ToString(),
+                _ => oSettings!["App.Order.PriceLevel.Delivery"]!.ToString(),
             };
         }
-
         public static string GetOrderTypeText(int pOrderType)
         {
             return pOrderType switch
@@ -125,25 +126,22 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 _ => "Own-Delivery",
             };
         }
-
         public static string GetClientHomeURL(int pClientID)
         {
-            string vRoute = pClientID switch
-            {
-                1 => "Pedros",
-                2 => "Panarottis",
-                4 => "BK",
-                _ => "./"
-            };
-
+            //string vRoute = pClientID switch
+            //{
+            //    1 => "Pedros",
+            //    2 => "Panarottis",
+            //    4 => "BK",
+            //    _ => "./"
+            //};
+            string vRoute = "BK";
             return vRoute;
         }
-
         public static string GenerateGuid()
         {
             return Guid.NewGuid().ToString();
         }
-
         public static string GetPaymentTransactionID(string pPaymentTransactionID)
         {
             var vPaymentTransactionArray = pPaymentTransactionID.ToString().Split('-');
@@ -151,7 +149,6 @@ namespace DS.Blazor.Kiosk.Data.Utilities
             vIncrement++;
             return $"{vPaymentTransactionArray[0]}-{vIncrement}";
         }
-
         public static string GetResponseType(string pContent)
         {
             if (string.IsNullOrWhiteSpace(pContent))
@@ -172,7 +169,6 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
             return "Other";
         }
-
         public static string GetHtmlBodyText(string htmlContent)
         {
             var bodyStartTag = "<body>";
@@ -193,7 +189,6 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
             return string.Empty; // Return empty if no <body> tag found
         }
-
         public static async Task SetAndroidVersionAsync(IJSRuntime jsRuntime, AppParamService appParamService)
         {
             if (appParamService.vIsEmbeded)
@@ -201,12 +196,11 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 appParamService.vAndroidVersion = await jsRuntime.InvokeAsync<int>("Device.getApkVersion");
             }
         }
-
         public static void AutoBackToHome(JsonObject oSettings, int pClientID, NavigationManager navigationManager)
         {
-            if (oSettings["App.AutoBackToHome"].GetValue<bool>())
+            if (oSettings!["App.AutoBackToHome"]!.GetValue<bool>())
             {
-                int vInterval = oSettings["App.AutoBackToHome.TimeInterval"].GetValue<int>();
+                int vInterval = oSettings!["App.AutoBackToHome.TimeInterval"]!.GetValue<int>();
                 _ = Task.Run(async () =>
                 {
                     await Task.Delay(vInterval * 1000);
@@ -214,7 +208,6 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 });
             }
         }
-
         public static string? GetQueryStringValue(string pURL, string pKey)
         {
             if (string.IsNullOrWhiteSpace(pURL) || string.IsNullOrWhiteSpace(pKey))
@@ -229,7 +222,6 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
             return param != null ? Uri.UnescapeDataString(param[1]) : null;
         }
-
         public static string? GetStartOrderNavigationUrl(JsonObject pSettings, JsonObject pBasket, string pCurrentRoute, int pClientID)
         {
             if (string.IsNullOrWhiteSpace(pCurrentRoute))
@@ -246,9 +238,9 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 vCurrentClientHomeRoute = "/" + vCurrentClientHomeRoute;
             vCurrentClientHomeRoute = vCurrentClientHomeRoute.ToLowerInvariant();
 
-            int vDiningOption = pSettings["App.Order.DiningOption"].GetValue<int>();
-            bool vIsEnabledUserName = pSettings["App.Order.EnableUserName"].GetValue<bool>();
-            bool vIsEnabledTableNo = pSettings["App.Order.EnableTableNo"].GetValue<bool>();
+            int vDiningOption = pSettings["App.Order.DiningOption"]!.GetValue<int>();
+            bool vIsEnabledUserName = pSettings["App.Order.EnableUserName"]!.GetValue<bool>();
+            bool vIsEnabledTableNo = pSettings["App.Order.EnableTableNo"]!.GetValue<bool>();
 
             if (pCurrentRoute == vCurrentClientHomeRoute)
             {
@@ -276,7 +268,7 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                     return "Categories/0";
 
                 case "/ordertype":
-                    vDiningOption = pBasket["OrderType"].GetValue<int>();
+                    vDiningOption = pBasket["OrderType"]!.GetValue<int>();
                     if (vDiningOption == 1 && vIsEnabledTableNo)
                         return "TableNo";
                     if (vDiningOption == 5)
@@ -287,14 +279,13 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                     return null;
             }
         }
-
         public static async Task GetCheckoutOrderNavigationUrl( JsonObject pSettings, BasketService basketService, NavigationManager navigationManager, AppParamService appParamService)
         {
             //Console.WriteLine(pSettings.ToString());
-            if (pSettings["Payment"].GetValue<bool>())
+            if (pSettings["Payment"]!.GetValue<bool>())
             {
                 var vAllPayments = new List<(string Key, int PaymentId)> {("Payment.NED", 1),("Payment.FNB", 2),("Payment.TJ.JunctionAtPOS", 3)};
-                int vEnabledPaymentsCount = vAllPayments.Count(p => pSettings.ContainsKey(p.Key) && pSettings[p.Key].GetValue<bool>());
+                int vEnabledPaymentsCount = vAllPayments.Count(p => pSettings.ContainsKey(p.Key) && pSettings[p.Key]!.GetValue<bool>());
                 await basketService.UpdateStatusAsync(3); // CheckedOut
 
                 if (vEnabledPaymentsCount > 1)
@@ -305,7 +296,7 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
                 foreach (var (Key, ID) in vAllPayments)
                 {
-                    if (pSettings.ContainsKey(Key) && pSettings[Key].GetValue<bool>())
+                    if (pSettings.ContainsKey(Key) && pSettings[Key]!.GetValue<bool>())
                     {
                         navigationManager.NavigateTo($"Payment/{ID}");
                         return;
@@ -314,13 +305,13 @@ namespace DS.Blazor.Kiosk.Data.Utilities
             }
             else
             {
-                bool vIsEnabledPlacement = pSettings["App.Order.EnablePlacement"].GetValue<bool>();
-                bool vIsEnabledPrint = pSettings["App.Print"].GetValue<bool>();
-                bool vIsAutoPrint = pSettings["App.Order.Success.AutoPrintReciept"].GetValue<bool>();
+                bool vIsEnabledPlacement = pSettings["App.Order.EnablePlacement"]!.GetValue<bool>();
+                bool vIsEnabledPrint = pSettings["App.Print"]!.GetValue<bool>();
+                bool vIsAutoPrint = pSettings["App.Order.Success.AutoPrintReciept"]!.GetValue<bool>();
 
                 if (vIsEnabledPlacement)
                 {
-                    navigationManager.NavigateTo($"PlaceOrder/{pSettings["App.Order.POSType"].GetValue<int>()}");
+                    navigationManager.NavigateTo($"PlaceOrder/{pSettings["App.Order.POSType"]!.GetValue<int>()}");
                 }
                 else if (appParamService.vIsEmbeded && vIsEnabledPrint && vIsAutoPrint)
                 {
@@ -332,14 +323,13 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 }
             }
         }
-
         public static JsonObject?  GetMenuNodeByID(JsonArray pChildren, int pID)
         {
             try
             {
-                foreach (JsonObject oGroup in pChildren)
+                foreach (JsonObject? oGroup in pChildren)
                 {
-                    if (oGroup["vID"].GetValue<int>() == pID)
+                    if (oGroup!["vID"]!.GetValue<int>() == pID)
                     {
                         return oGroup;
                     }
@@ -359,23 +349,21 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 throw;
             }
         }
-
-        public static int GetSelectedItemCondimentCount(JsonObject oGroup)
+        public static int GetSelectedItemCondimentCount(JsonObject? oGroup)
         {
             try
             {
-                return oGroup["vChildren"]
+                return oGroup!["vChildren"]!
                     .AsArray()
                     .OfType<JsonObject>()
-                    .Where(pCondiment => pCondiment["vProps"]["vSelected"].GetValue<bool>())
-                    .Sum(pCondiment => pCondiment["vQuantity"].GetValue<int>());
+                    .Where(pCondiment => pCondiment!["vProps"]!["vSelected"]!.GetValue<bool>())
+                    .Sum(pCondiment => pCondiment["vQuantity"]!.GetValue<int>());
             }
             catch (Exception)
             {
                 throw;
             }
         }
-
         public static string GetCategoryAndItemImageURL(string pBaseURL, JsonObject oNode, string pImageExtension)
         {
             try
@@ -384,14 +372,14 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
                 string vImageName = "";
 
-                int vSourceID = oNode["vSourceID"].GetValue<int>();
+                int vSourceID = oNode["vSourceID"]!.GetValue<int>();
                 if (vSourceID > 0)
                 {
                     vImageName = vSourceID.ToString();
                 }
                 else
                 {
-                    vImageName = oNode["vImageID"].ToString();
+                    vImageName = oNode["vImageID"]!.ToString();
                 }
                 return $"{pBaseURL}{vImageName}{pImageExtension}";
 
@@ -401,7 +389,6 @@ namespace DS.Blazor.Kiosk.Data.Utilities
                 throw;
             }
         }
-
         public static string GetCondimentImageURL(string pBaseURL, JsonObject oNode, string pImageExtension)
         {
             try
@@ -410,7 +397,7 @@ namespace DS.Blazor.Kiosk.Data.Utilities
 
                 string vImageName = "";
 
-                int vSourceID = oNode["vSourceID"].GetValue<int>();
+                int vSourceID = oNode["vSourceID"]!.GetValue<int>();
                 if (vSourceID > 0)
                 {
                     vImageName = vSourceID.ToString();

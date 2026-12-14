@@ -1,21 +1,19 @@
 
 window.SetUITheme = function (pClientID) {
-        let vThemeName;
-
-        switch (pClientID) {
-            case 1:
-                vThemeName = "Theme-Pedros";
-                break;
-            case 2:
-                vThemeName = "Theme-Panarottis";
-                break;
-            case 4:
-                vThemeName = "Theme-BK"
-                break;
-            default:
-                vThemeName = "";
-                console.warn(`Unknown client ID: ${pClientID}. Applying default theme.`);
-        }
+        let vThemeName = "Theme-BK";
+        // switch (pClientID) {
+        //     case 1:
+        //         vThemeName = "Theme-BK"
+        //         break;
+        //     case 2:
+        //         vThemeName = "Theme-Panarottis";
+        //         break;
+        //     case 4:
+        //         break;
+        //     default:
+        //         vThemeName = "";
+        //         console.warn(`Unknown client ID: ${pClientID}. Applying default theme.`);
+        // }
 
         document.body.setAttribute('data-theme', vThemeName);
 }
@@ -175,4 +173,24 @@ window.ScrollToExpandedItem = function (id) {
             element.scrollIntoView();
         }
     }
+};
+
+window.networkListener = {
+    init(dotNetRef) {
+        const notify = () => {
+            dotNetRef.invokeMethodAsync("OnNetworkStatusChanged", navigator.onLine);
+        };
+        window.addEventListener('online', notify);
+        window.addEventListener('offline', notify);
+        return navigator.onLine;
+    }
+};
+
+window.ShowToast = function (pToastID, pMessage, pDelay) {
+    const oToastEl = document.getElementById(pToastID);
+    if (!oToastEl) return;
+    oToastEl.querySelector('#basketToastMessage').textContent = pMessage;
+    const oOld = bootstrap.Toast.getInstance(oToastEl);
+    if (oOld) oOld.dispose();
+    new bootstrap.Toast(oToastEl, { delay: pDelay || 2500 }).show();
 };

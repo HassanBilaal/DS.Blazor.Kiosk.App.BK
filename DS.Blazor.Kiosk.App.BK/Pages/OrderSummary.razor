@@ -84,7 +84,7 @@
             TranslationService.OnChange += StateHasChanged;
             await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
             await BasketService.UpdateStatusAsync(1);
-
+            await BasketService.SyncBasketWithServerAsync();
         }
         catch (Exception)
         {
@@ -97,6 +97,7 @@
         try
         {
             await BasketService.UpdateStatusAsync(2); //CheckingOut
+            
             if(oSettings["Fiscalization"]!.GetValue<bool>()) //fiscalization
             {
                 NavigationManager.NavigateTo("FiscalInvoiceGenerate");

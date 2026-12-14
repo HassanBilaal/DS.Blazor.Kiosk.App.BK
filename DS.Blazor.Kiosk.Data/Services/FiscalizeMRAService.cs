@@ -39,10 +39,10 @@ namespace DS.Blazor.Kiosk.Data.Services
             try
             {
                 JsonObject oSettings = _settingsService.GetSettings();
-                string vURL = oSettings["Fiscalization.BaseURL"].ToString();
+                string vURL = oSettings["Fiscalization.BaseURL"]!.ToString();
                 var oHeaders = new[]
                     {
-                        new { name = "Authorization", value = oSettings["Fiscalization.AuthorizationToken"].ToString() }
+                        new { name = "Authorization", value = oSettings["Fiscalization.AuthorizationToken"]!.ToString() }
                     };
 
                 string vType = "STD";
@@ -53,7 +53,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 string vResponse = await _relayService.PostJsonAsync(vURL, oBody, oHeaders);
                 _ = _logService.LogPostAsync(3, "FiscalizeStandardInvoice()", "Fiscalize Standard Invoice", "RESPONSE: Standard Invoice", vResponse, _appParamService.vBasketID);
 
-                JsonObject oResponse = JsonNode.Parse(vResponse).AsObject();
+                JsonObject oResponse = JsonNode.Parse(vResponse)!.AsObject();
                 ValidateFiscalResponse(oResponse, vType);
 
                 return vResponse;
@@ -70,10 +70,10 @@ namespace DS.Blazor.Kiosk.Data.Services
             try
             {
                 JsonObject oSettings = _settingsService.GetSettings();
-                string vURL = oSettings["Fiscalization.BaseURL"].ToString();
+                string vURL = oSettings["Fiscalization.BaseURL"]!.ToString();
                 var oHeaders = new[]
                     {
-                        new { name = "Authorization", value = oSettings["Fiscalization.AuthorizationToken"].ToString() }
+                        new { name = "Authorization", value = oSettings["Fiscalization.AuthorizationToken"]!.ToString() }
                     };
                 string vType = "CRN";
 
@@ -83,7 +83,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 string vResponse = await _relayService.PostJsonAsync(vURL, oBody, oHeaders);
                 _ = _logService.LogPostAsync(3, "FiscalizeStandardInvoice()", "Fiscalize Credit Note", "RESPONSE: Credit Note", vResponse, _appParamService.vBasketID);
 
-                JsonObject oResponse = JsonNode.Parse(vResponse).AsObject();
+                JsonObject oResponse = JsonNode.Parse(vResponse)!.AsObject();
                 ValidateFiscalResponse(oResponse, vType);
 
                 return vResponse;
@@ -106,7 +106,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 string vResponse = await _relayService.PostJsonAsync(vURL, new { });
                 _ = _logService.LogPostAsync(3, "Fiscalize()", $"Fiscalize {vRequestType}", $"RESPONSE: Fiscalize {vRequestType}", vResponse, _appParamService.vBasketID);
                 JsonObject? oResponse = JsonNode.Parse(vResponse)?.AsObject();
-                _basketService.SetBasket(oResponse);
+                _basketService.SetBasket(oResponse!);
             }
             catch (Exception ex)
             {
@@ -122,8 +122,8 @@ namespace DS.Blazor.Kiosk.Data.Services
             oBasket = _basketService.GetBasket();
             oSettings = _settingsService.GetSettings();
 
-            double vVATRate = Convert.ToDouble(oSettings["App.Order.VATRate"].GetValue<int>());
-            double vGrandTotal = oBasket["Basket"]["Total"].GetValue<double>();
+            double vVATRate = Convert.ToDouble(oSettings["App.Order.VATRate"]!.GetValue<int>());
+            double vGrandTotal = oBasket["Basket"]!["Total"]!.GetValue<double>();
 
             var oBody = new JsonObject
             {
@@ -132,7 +132,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                     ["FolioType"] = pFolioType,
                     ["FiscalFolioId"] = "",
                     ["Application"] = "POS",
-                    ["PropertyTaxNumber"] = oSettings["Fiscalization.PropertyTaxNumber"].ToString()
+                    ["PropertyTaxNumber"] = oSettings["Fiscalization.PropertyTaxNumber"]!.ToString()
                 },
                 ["FolioInfo"] = new JsonObject
                 {
@@ -140,29 +140,29 @@ namespace DS.Blazor.Kiosk.Data.Services
                     {
                         ["FolioType"] = pFolioType,
                         ["AssociatedBillFiscalBillNo"] = pAssociatedBillFiscalBillNo,
-                        ["InvoiceCurrencyCode"] = oSettings["Fiscalization.InvoiceCurrencyCode"].ToString(),
-                        ["InvoiceCurrencyRate"] = oSettings["Fiscalization.InvoiceCurrencyRate"].GetValue<double>(),
-                        ["CashierNumber"] = oSettings["Fiscalization.CashierNumber"].ToString()
+                        ["InvoiceCurrencyCode"] = oSettings["Fiscalization.InvoiceCurrencyCode"]!.ToString(),
+                        ["InvoiceCurrencyRate"] = oSettings["Fiscalization.InvoiceCurrencyRate"]!.GetValue<double>(),
+                        ["CashierNumber"] = oSettings["Fiscalization.CashierNumber"]!.ToString()
                     },
                     ["Postings"] = new JsonArray(),
                     ["TrxInfo"] = new JsonArray()
                 },
                 ["SellerInfo"] = new JsonObject
                 {
-                    ["SellerName"] = oSettings["Fiscalization.SellerInfo.Name"].ToString(),
+                    ["SellerName"] = oSettings["Fiscalization.SellerInfo.Name"]!.ToString(),
                     ["Address"] = new JsonObject
                     {
-                        ["Address"] = oSettings["Fiscalization.SellerInfo.Address.Line1"].ToString(),
-                        ["City"] = oSettings["Fiscalization.SellerInfo.Address.City"].ToString(),
-                        ["Country"] = oSettings["Fiscalization.SellerInfo.Address.Country"].ToString(),
-                        ["PostalCode"] = oSettings["Fiscalization.SellerInfo.Address.PostalCode"].GetValue<int>(),
-                        ["State"] = oSettings["Fiscalization.SellerInfo.Address.State"].ToString()
+                        ["Address"] = oSettings["Fiscalization.SellerInfo.Address.Line1"]!.ToString(),
+                        ["City"] = oSettings["Fiscalization.SellerInfo.Address.City"]!.ToString(),
+                        ["Country"] = oSettings["Fiscalization.SellerInfo.Address.Country"]!.ToString(),
+                        ["PostalCode"] = oSettings["Fiscalization.SellerInfo.Address.PostalCode"]!.GetValue<int>(),
+                        ["State"] = oSettings["Fiscalization.SellerInfo.Address.State"]!.ToString()
                     },
                     ["SellerContactDetails"] = new JsonObject
                     {
-                        ["Number"] = oSettings["Fiscalization.SellerInfo.ContactDetails"].ToString()
+                        ["Number"] = oSettings["Fiscalization.SellerInfo.ContactDetails"]!.ToString()
                     },
-                    ["SellerBRN"] = oSettings["Fiscalization.SellerInfo.BRN"].ToString()
+                    ["SellerBRN"] = oSettings["Fiscalization.SellerInfo.BRN"]!.ToString()
                 },
                 ["PaymentInfo"] = new JsonObject
                 {
@@ -172,26 +172,26 @@ namespace DS.Blazor.Kiosk.Data.Services
                 }
             };
 
-            if (oBasket["Basket"]["Items"] is JsonArray oItems)
+            if (oBasket["Basket"]!["Items"] is JsonArray oItems)
             {
-                JsonArray oFolioInfoPostingsArray = (JsonArray)oBody["FolioInfo"]["Postings"];
-                JsonArray oFolioInfoTrxInfoArray = (JsonArray)oBody["FolioInfo"]["TrxInfo"];
+                JsonArray oFolioInfoPostingsArray = (JsonArray)oBody["FolioInfo"]!["Postings"]!;
+                JsonArray oFolioInfoTrxInfoArray = (JsonArray)oBody["FolioInfo"]!["TrxInfo"]!;
 
                 int vTRXNo = 1;
-                foreach (JsonObject oItem in oItems)
+                foreach (JsonObject? oItem in oItems)
                 {
-                    double vAmount = Math.Round(oItem["Total"].GetValue<double>() / ((100 + vVATRate) / 100.0), 2);
-                    string vItemSourceID = oItem["MenuItemKey"].ToString();
+                    double vAmount = Math.Round(oItem!["Total"]!.GetValue<double>() / ((100 + vVATRate) / 100.0), 2);
+                    string vItemSourceID = oItem["MenuItemKey"]!.ToString();
 
                     JsonObject oNewPostingNode = new JsonObject
                     {
                         ["TrxNo"] = vTRXNo++,
                         ["TrxCode"] = vItemSourceID,
-                        ["Quantity"] = oItem["Quantity"].GetValue<int>(),
+                        ["Quantity"] = oItem["Quantity"]!.GetValue<int>(),
                         ["UnitPrice"] = vAmount,
                         ["NetAmount"] = vAmount,
-                        ["GrossAmount"] = oItem["Total"].GetValue<double>(),
-                        ["Product"] = oItem["ItemName"].ToString(),
+                        ["GrossAmount"] = oItem["Total"]!.GetValue<double>(),
+                        ["Product"] = oItem["ItemName"]!.ToString(),
                         ["Remark"] = pFolioType == "CRN" ? "Credit" :""
                     };
 
@@ -199,7 +199,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                     {
                         ["Code"] = vItemSourceID,
                         ["TrxType"] = "C",
-                        ["Description"] = oItem["ItemDescription"].ToString(),
+                        ["Description"] = oItem["ItemDescription"]!.ToString(),
                         ["FiscalTrxCodeType"] = "A"
                     };
 
@@ -223,12 +223,10 @@ namespace DS.Blazor.Kiosk.Data.Services
             // 1. Check error messages first
             if (pResponse["statusMessages"]?["messages"] is JsonArray messagesArray && messagesArray.Count > 0)
             {
-                JsonObject oMessage = messagesArray[0].AsObject();
-                string vMessageType = oMessage["type"]?.ToString();
+                JsonObject oMessage = messagesArray[0]!.AsObject();
+                string vMessageType = oMessage["type"]!.ToString();
 
-                string vMessage = oMessage["message"]?.ToString()
-                                  ?? oMessage["description"]?.ToString()
-                                  ?? "Unknown error";
+                string vMessage = oMessage["message"]!.ToString() ?? oMessage["description"]?.ToString() ?? "Unknown error";
 
                 if (string.Equals(vMessageType, "Error", StringComparison.OrdinalIgnoreCase))
                 {
@@ -244,7 +242,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                     .Select(oNode => oNode as JsonObject)
                     .FirstOrDefault(oNode => oNode?["name"]?.ToString() == "$PartnerFiscalStatus$");
 
-                string vStatus = oStatus?["value"]?.ToString();
+                string vStatus = oStatus!["value"]!.ToString();
 
                 if (!string.Equals(vStatus, "COMPLETED", StringComparison.OrdinalIgnoreCase))
                 {

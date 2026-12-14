@@ -26,7 +26,7 @@ namespace DS.Blazor.Kiosk.Data.Services
         {
             try
             {
-                JsonObject oPaymentResponse = null;
+                JsonObject? oPaymentResponse = null;
                 DateTime oDateTime = DateTime.Now;
 
                 if (!string.IsNullOrWhiteSpace(_appParamService.vPaymentResponse))
@@ -107,7 +107,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 oScriptObject.Import(typeof(HelperFunctions));
                 oTemplateContext.PushGlobal(oScriptObject);
 
-                string vTemplateText = await GetTemplate(pSettings["App.Print.PaymentProofReceiptTemplateID"].ToString(), 1);
+                string vTemplateText = await GetTemplate(pSettings["App.Print.PaymentProofReceiptTemplateID"]!.ToString(), 1);
                 var oParsedTemplate = Template.Parse(vTemplateText);
 
                 string vProofOfPaymentJSON = ParseTemplateToJsonString(oParsedTemplate.Render(oTemplateContext));
@@ -123,7 +123,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                     oProofOfPaymentArray.Add(oItem.Deserialize<JsonNode>());
                 }
 
-                return oProofOfPaymentJsonObject.ToJsonString();
+                return oProofOfPaymentJsonObject!.ToJsonString();
 
 
             }
@@ -153,7 +153,7 @@ namespace DS.Blazor.Kiosk.Data.Services
             XmlDocument oXMLDoc = new XmlDocument();
             oXMLDoc.LoadXml(pXMLResponse);
 
-            foreach (XmlNode oNode in oXMLDoc.DocumentElement.ChildNodes)
+            foreach (XmlNode oNode in oXMLDoc.DocumentElement!.ChildNodes)
             {
                 oParsedData[oNode.Name] = oNode.InnerText;
             }

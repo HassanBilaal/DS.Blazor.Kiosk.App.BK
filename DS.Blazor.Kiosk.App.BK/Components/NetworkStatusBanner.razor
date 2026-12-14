@@ -1,0 +1,79 @@
+﻿@inject IJSRuntime JS
+@inject TranslationService TranslationService
+@implements IAsyncDisposable
+
+@if (showAlert)
+{
+    <div class="network-status-toast @(isOnline ? "bg-success" : "bg-danger") text-white shadow-lg">
+        <div class="d-flex align-items-center justify-content-center py-2 px-3 small fw-medium">
+            @if (!isOnline)
+            {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="me-2" fill="currentColor" width="22" height="22"><path d="M12.0005 3C16.2849 3 20.2196 4.49683 23.3104 6.99607L22.0539 8.55224C19.3066 6.33059 15.809 5 12.0005 5C8.91158 5 6.02706 5.87535 3.58152 7.39152L12.0005 17.8169L17.9999 10.388V13.571L12.0005 21L0.689941 6.99671C3.78078 4.49709 7.71583 3 12.0005 3ZM22.0005 19V21H20.0005V19H22.0005ZM22.0005 10V17H20.0005V10H22.0005Z"></path></svg>
+                <span>@TranslationService["Network.msgFailed"]</span>
+            }
+            else
+            {
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="me-2" fill="currentColor" width="22" height="22"><path d="M12 13L18 22H6L12 13ZM12 16.6L9.74 20H14.26L12 16.6ZM10.9393 10.5606C10.3536 9.97486 10.3536 9.02511 10.9393 8.43933C11.5251 7.85354 12.4749 7.85354 13.0607 8.43933C13.6464 9.02511 13.6464 9.97486 13.0607 10.5606C12.4749 11.1464 11.5251 11.1464 10.9393 10.5606ZM5.28249 2.78247L6.6967 4.19668C3.76777 7.12562 3.76777 11.8744 6.6967 14.8033L5.28249 16.2175C1.5725 12.5075 1.5725 6.49245 5.28249 2.78247ZM18.7175 2.78247C22.4275 6.49245 22.4275 12.5075 18.7175 16.2175L17.3033 14.8033C20.2322 11.8744 20.2322 7.12562 17.3033 4.19668L18.7175 2.78247ZM8.11091 5.6109L9.52513 7.02511C8.15829 8.39195 8.15829 10.608 9.52513 11.9749L8.11091 13.3891C5.96303 11.2412 5.96303 7.75878 8.11091 5.6109H8.11091ZM15.8891 5.6109C18.037 7.75878 18.037 11.2412 15.8891 13.3891L14.4749 11.9749C15.8417 10.608 15.8417 8.39195 14.4749 7.02511L15.8891 5.6109Z"></path></svg>
+                <span>@TranslationService["Network.msgRestored"]</span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private bool isOnline = true;
+    private bool showAlert = false;
+    private DotNetObjectReference<NetworkStatusBanner>? dotNetRef;
+    private CancellationTokenSource? hideTokenSource;
+
+    protected override async Task OnInitializedAsync()
+    {
+        dotNetRef = DotNetObjectReference.Create(this);
+        isOnline = await JS.InvokeAsync<bool>("networkListener.init", dotNetRef);
+        if (!isOnline) showAlert = true;
+
+        TranslationService.OnChange += OnLanguageChanged;
+        await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
+    }
+
+    private async void OnLanguageChanged()
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnNetworkStatusChanged(bool online)
+    {
+        if (!online && isOnline)
+        {
+            hideTokenSource?.Cancel();
+            isOnline = false;
+            showAlert = true;
+            StateHasChanged();
+        }
+        else if (online && !isOnline)
+        {
+            isOnline = true;
+            showAlert = true;
+            StateHasChanged();
+
+            hideTokenSource?.Cancel();
+            hideTokenSource = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(5000, hideTokenSource.Token);
+                showAlert = false;
+                StateHasChanged();
+            }
+            catch (TaskCanceledException) { }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        TranslationService.OnChange -= OnLanguageChanged;
+        hideTokenSource?.Dispose();
+        dotNetRef?.Dispose();
+        await Task.CompletedTask;
+    }
+}

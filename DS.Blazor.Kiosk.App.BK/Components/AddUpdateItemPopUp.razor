@@ -28,57 +28,12 @@
 
                 <div class="modal-body">
 
-                    @* @TranslationService["Menu.ttlCustomizeSandwich"] *@
-
                     @if (hasGroups)
                     {
-                        @* @foreach (JsonObject oGroup in oGroups)
+                        @foreach (JsonObject? oGroup in oGroups!)
                         {
                             <h4 class="mb-4">@oGroup["vDescription"]</h4>
-                            JsonArray oOptions = oGroup["vChildren"]?.AsArray();
-                            <div class="meal-options-grid">
-                                @for (int i = 0; i < Math.Min(4, oOptions.Count); i++)
-                                {
-                                    var oOption = oOptions[i].AsObject();
-
-                                    <CardCondiment Condiment="oOption"
-                                                   CurrencySymbol="@vCurrencySymbol"
-                                                   ImageURL="@($"{vItemImageBaseURL}{oOption["vSourceID"]}{vImageExt}")"
-                                                   OnCardClick="HandleChangeCondiment" />
-                                }
-                            </div>
-                            @if (oOptions.Count > 4)
-                            {
-                                string vSectionID = Utility.GenerateGuid();
-
-                                <button class="btn btn-secondary mb-3 mt-2 btn-lg" data-bs-toggle="collapse" data-bs-target="#collapse_@vSectionID">
-                                    @TranslationService["Menu.lblViewMoreOptions"]
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="rgba(80,35,20,1)">
-                                        <path d="M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z"></path>
-                                    </svg>
-                                </button>
-
-                                <div class="collapse" id="collapse_@vSectionID">
-                                    <div class="meal-options-grid">
-                                        @for (int i = 4; i < oOptions.Count; i++)
-                                        {
-                                            var oOption = oOptions[i].AsObject();
-                                            <CardCondiment Condiment="oOption"
-                                                           CurrencySymbol="@vCurrencySymbol"
-                                                           ImageURL="@($"{vItemImageBaseURL}{oOption["vSourceID"]}{vImageExt}")"
-                                                           OnCardClick="HandleChangeCondiment" />
-                                        }
-                                    </div>
-                                </div>
-                            }
-
-                            vAllowContinue = AllowedToContinue(oGroup);
-                        } *@
-
-                        @foreach (JsonObject oGroup in oGroups)
-                        {
-                            <h4 class="mb-4">@oGroup["vDescription"]</h4>
-                            JsonArray oOptions = oGroup["vChildren"]?.AsArray();
+                            JsonArray oOptions = oGroup["vChildren"]!.AsArray();
 
                             var oFeaturedOptions = oOptions.Where(opt => opt?.AsObject()?["vProps"]?.AsObject()?["vIsFeatured"]?.GetValue<bool>() == true).ToList();
 
@@ -87,9 +42,9 @@
                             if (oFeaturedOptions.Any())
                             {
                                 <div class="meal-options-grid">
-                                    @foreach (JsonObject oOPT in oFeaturedOptions)
+                                    @foreach (JsonObject? oOPT in oFeaturedOptions)
                                     {
-                                        var oOption = oOPT.AsObject();
+                                        var oOption = oOPT!.AsObject();
                                         <CardCondiment Condiment="oOption"
                                                        CurrencySymbol="@vCurrencySymbol"
                                                        ImageURL="@Utility.GetCondimentImageURL(vItemImageBaseURL,oOption, vImageExt)"
@@ -113,7 +68,7 @@
                                     <div class="meal-options-grid">
                                         @foreach (var oOPT in oNonFeaturedOptions)
                                         {
-                                            var oOption = oOPT.AsObject();
+                                            var oOption = oOPT!.AsObject();
                                             <CardCondiment Condiment="oOption"
                                                            CurrencySymbol="@vCurrencySymbol"
                                                            ImageURL="@Utility.GetCondimentImageURL(vItemImageBaseURL,oOption, vImageExt)"
@@ -151,21 +106,21 @@
                     <div class="meal-preview position-relative">
                         @if (hasGroups)
                         {
-                            for (int vGroupIndex = 0; vGroupIndex < oGroups.Count; vGroupIndex++)
+                            for (int vGroupIndex = 0; vGroupIndex < oGroups!.Count; vGroupIndex++)
                             {
-                                var oGroup = oGroups[vGroupIndex].AsObject();
+                                var oGroup = oGroups[vGroupIndex]!.AsObject();
 
                                 if (vGroupIndex == 1 || vGroupIndex == 2)
                                 {
                                     if (oGroup["vChildren"] is JsonArray oOptions)
                                     {
-                                        foreach (JsonObject oOption in oOptions)
+                                        foreach (JsonObject? oOption in oOptions)
                                         {
-                                            if (oOption["vProps"]["vSelected"].GetValue<bool>())
+                                            if (oOption!["vProps"]!["vSelected"]!.GetValue<bool>())
                                             {
                                                 string vImageUrl = Utility.GetCondimentImageURL(vItemImageBaseURL, oOption, vImageExt);
 
-                                                if (oOption["vNodeType"].GetValue<int>() == 12)
+                                                if (oOption["vNodeType"]!.GetValue<int>() == 12)
                                                 {
                                                     if (vGroupIndex == 1)
                                                     {
@@ -185,7 +140,6 @@
                             }
                         }
                         <img src="@vThirdImageUrl" class="meal-img drink-img @(vShowThirdImage ? "animate-in" :"")" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
-                        @* <img src="@($"{vItemImageBaseURL}{oSelectedItem?["vSourceID"]?.ToString()}{vImageExt}")" class="meal-img base-img" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" /> *@
                         <img src="@vMainImageUrl" class="meal-img base-img" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
                         <img src="@vSecondImageUrl" class="meal-img sides-img @(vShowSecondImage ? "animate-in" :"")" onerror="this.onerror=null;this.src='images/bk/img_logo_fallback.png?v=@Guid.NewGuid()'" />
                     </div>
@@ -200,7 +154,7 @@
                         void RenderSection(JsonObject oGroup)
                         {
 
-                            JsonArray oOptions = oGroup["vChildren"]?.AsArray();
+                            JsonArray oOptions = oGroup["vChildren"]!.AsArray();
 
                             <div class="@(vCurrentSection == vSectionIndex ? "d-flex flex-column" :"d-none")">
                                 <h4 class="mb-4">@oGroup["vDescription"]</h4>
@@ -285,9 +239,9 @@
                                         if (oFeaturedOptions.Any())
                                         {
                                             <div class="meal-options-grid">
-                                                @foreach (JsonObject oOPT in oFeaturedOptions)
+                                                @foreach (JsonObject? oOPT in oFeaturedOptions)
                                                 {
-                                                    var oOption = oOPT.AsObject();
+                                                    var oOption = oOPT!.AsObject();
                                                     <CardCondiment Condiment="oOption"
                                                                    CurrencySymbol="@vCurrencySymbol"
                                                                    ImageURL="@Utility.GetCondimentImageURL(vItemImageBaseURL,oOption, vImageExt)"
@@ -339,9 +293,9 @@
                                     else
                                     {
                                         <div class="meal-options-grid">
-                                            @foreach (JsonObject oOption in oOptions)
+                                            @foreach (JsonObject? oOption in oOptions)
                                             {
-                                                int vNodeType = oOption["vNodeType"].GetValue<int>();
+                                                int vNodeType = oOption!["vNodeType"]!.GetValue<int>();
                                                 if (vNodeType == 12 || vNodeType == 14) // item or condiment
                                                 {
                                                     <CardCondiment Condiment="oOption"
@@ -367,13 +321,13 @@
 
                             @if (oOptions != null)
                             {
-                                foreach (JsonObject oOption in oOptions)
+                                foreach (JsonObject? oOption in oOptions)
                                 {
-                                    if (oOption["vProps"]["vSelected"].GetValue<bool>() && oOption["vChildren"] is JsonArray oSubChildren && oSubChildren.Count > 0)
+                                    if (oOption!["vProps"]!["vSelected"]!.GetValue<bool>() && oOption["vChildren"] is JsonArray oSubChildren && oSubChildren.Count > 0)
                                     {
-                                        foreach (JsonObject oCondimentGroup in oSubChildren)
+                                        foreach (JsonObject? oCondimentGroup in oSubChildren)
                                         {
-                                            if (oCondimentGroup["vNodeType"].GetValue<int>() == 13)
+                                            if (oCondimentGroup!["vNodeType"]!.GetValue<int>() == 13)
                                             {
                                                 RenderSection(oCondimentGroup);
                                             }
@@ -383,28 +337,21 @@
                             }
                         }
 
-                        @for (int i = 0; i < oGroups.Count; i++)
+                        @for (int i = 0; i < oGroups!.Count; i++)
                         {
-                            var oGroup = oGroups[i].AsObject();
+                            var oGroup = oGroups![i]!.AsObject();
 
-                            @if (i == 0 && oGroup["vNodeType"].GetValue<int>() == 12 && oGroup.ContainsKey("vChildren") && oGroup["vChildren"] is JsonArray oChildren && oChildren.Count > 0)
+                            @if (i == 0 && oGroup["vNodeType"]!.GetValue<int>() == 12 && oGroup.ContainsKey("vChildren") && oGroup["vChildren"] is JsonArray oChildren && oChildren.Count > 0)
                             {
                                 vMainImageUrl = Utility.GetCondimentImageURL(vItemImageBaseURL, oGroup, vImageExt);
-                                oGroup["vProps"]["vSelected"] = true;
-                                oGroup["vQuantity"] = oGroup["vProps"]["vMinSelect"].GetValue<int>();
-                                RenderSection(oChildren[0].AsObject());
+                                oGroup["vProps"]!["vSelected"] = true;
+                                oGroup["vQuantity"] = oGroup["vProps"]!["vMinSelect"]!.GetValue<int>();
+                                RenderSection(oChildren[0]!.AsObject());
                                 continue;
                             }
 
                             RenderSection(oGroup);
                         }
-
-                        @* for (int vIndex = 0; vIndex < oGroups.Count; vIndex++)
-                        {
-                            JsonObject oGroup = oGroups[vIndex].AsObject();
-
-                            RenderSection(oGroup);
-                        } *@
                     }
 
                 </div>
@@ -421,16 +368,16 @@
                     <div class="meal-indicators">
                         @if (hasGroups)
                         {
-                            @for (int i = 0; i < Math.Min(3, oGroups.Count); i++)
+                            @for (int i = 0; i < Math.Min(3, oGroups!.Count); i++)
                             {
                                 string cssClass = i < vCurrentStep-1 ? "completed" : i == vCurrentStep-1 ? "active" : "";
 
-                                JsonObject oGroup = oGroups[i].AsObject();
+                                JsonObject oGroup = oGroups[i]!.AsObject();
                                 JsonObject oIndicator = oGroup;
 
-                                if (i == 0 && oGroup["vNodeType"].GetValue<int>() == 12 && oGroup.ContainsKey("vChildren") && oGroup["vChildren"] is JsonArray oChildren && oChildren.Count > 0)
+                                if (i == 0 && oGroup["vNodeType"]!.GetValue<int>() == 12 && oGroup.ContainsKey("vChildren") && oGroup["vChildren"] is JsonArray oChildren && oChildren.Count > 0)
                                 {
-                                    oIndicator = oChildren[0].AsObject();
+                                    oIndicator = oChildren[0]!.AsObject();
                                 }
 
                                 <div class="indicator">
@@ -479,15 +426,15 @@
 
     [Parameter] public bool IsUpSell { get; set; }
     [Parameter] public int ItemID { get; set; }
-    [Parameter] public string LocalItemID { get; set; }
+    [Parameter] public string? LocalItemID { get; set; }
     [Parameter] public EventCallback<JsonObject> OnAddItem { get; set; }
     [Parameter] public EventCallback<(JsonObject, string)> OnUpdateItem { get; set; }
 
-    public JsonObject oMenu;
-    public JsonObject oBasket;
-    public JsonObject oSelectedItem;
+    public JsonObject? oMenu;
+    public JsonObject? oBasket;
+    public JsonObject? oSelectedItem;
     public string vItemName = "";
-    public JsonObject oSettings;
+    public JsonObject? oSettings;
     public string vCurrencySymbol = "";
     public string vItemImageBaseURL = "";
     public string vImageExt = "";
@@ -519,13 +466,13 @@
                 oMenu = MenuService.GetMenu();
                 oBasket = BasketService.GetBasket();
 
-                oSelectedItem = oMenu["Menu"]["Items"][ItemID.ToString()].AsObject();
+                oSelectedItem = oMenu["Menu"]!["Items"]![ItemID.ToString()]!.AsObject();
 
-                vItemName = oSelectedItem["vDescription"].ToString();
+                vItemName = oSelectedItem["vDescription"]!.ToString();
 
-                vItemImageBaseURL = oSettings["App.Image.ItemUrl"].ToString();
-                vImageExt = oSettings["App.Image.Extension"].ToString();
-                vCurrencySymbol = oSettings["App.CurrencySymbol"].ToString();
+                vItemImageBaseURL = oSettings["App.Image.ItemUrl"]!.ToString();
+                vImageExt = oSettings["App.Image.Extension"]!.ToString();
+                vCurrencySymbol = oSettings["App.CurrencySymbol"]!.ToString();
 
                 vCurrentStep = 1;
                 vCurrentSection = 1;
@@ -538,31 +485,31 @@
 
                 vIsItemUpdate = !string.IsNullOrEmpty(LocalItemID);
 
-                DeSelectCondiment(oSelectedItem["vChildren"].AsArray());
+                DeSelectCondiment(oSelectedItem["vChildren"]!.AsArray());
 
                 if (vIsItemUpdate)
                 {
-                    JsonArray oBasketItems = oBasket["Basket"]["Items"].AsArray();
-                    JsonObject oBasketItem = oBasketItems.FirstOrDefault(oItem => oItem["LocalID"].ToString() == LocalItemID) as JsonObject;
+                    JsonArray? oBasketItems = oBasket["Basket"]!["Items"]!.AsArray();
+                    JsonObject? oBasketItem = oBasketItems.FirstOrDefault(oItem => oItem!["LocalID"]!.ToString() == LocalItemID) as JsonObject;
 
-                    oSelectedItem["vQuantity"] = oBasketItem["Quantity"].GetValue<int>();
+                    oSelectedItem["vQuantity"] = oBasketItem!["Quantity"]!.GetValue<int>();
 
-                    @foreach (JsonObject oNode in oBasketItem["AddOns"].AsArray())
+                    @foreach (JsonObject? oNode in oBasketItem["AddOns"]!.AsArray())
                     {
-                        JsonObject oSAddon = null;
+                        JsonObject? oSAddon = null;
 
-                        if (oNode["ParentNodeType"].GetValue<int>() == 10 && oNode["NodeType"].GetValue<int>() == 12)
+                        if (oNode!["ParentNodeType"]!.GetValue<int>() == 10 && oNode["NodeType"]!.GetValue<int>() == 12)
                         {
-                            oSAddon = Utility.GetMenuNodeByID(oSelectedItem["vChildren"].AsArray(), oNode["AddonID"].GetValue<int>());
+                            oSAddon = Utility.GetMenuNodeByID(oSelectedItem["vChildren"]!.AsArray(), oNode["AddonID"]!.GetValue<int>());
                         }
                         else
                         {
-                            JsonObject oSGroup = Utility.GetMenuNodeByID(oSelectedItem["vChildren"].AsArray(), oNode["AddonGroupID"].GetValue<int>());
-                            oSAddon = Utility.GetMenuNodeByID(oSelectedItem["vChildren"].AsArray(), oNode["AddonID"].GetValue<int>());
+                            JsonObject? oSGroup = Utility.GetMenuNodeByID(oSelectedItem["vChildren"]!.AsArray(), oNode["AddonGroupID"]!.GetValue<int>());
+                            oSAddon = Utility.GetMenuNodeByID(oSelectedItem["vChildren"]!.AsArray(), oNode["AddonID"]!.GetValue<int>());
                         }
                         if (oSAddon != null)
                         {
-                            oSAddon["vProps"]["vSelected"] = true;
+                            oSAddon["vProps"]!["vSelected"] = true;
                         }
                     }
                 }
@@ -604,38 +551,38 @@
     {
         try
         {
-            JsonObject oSelectedCondiment = oCondiment;
-            JsonObject oSelectedGroup = Utility.GetMenuNodeByID(oSelectedItem["vChildren"].AsArray(), oCondiment["vParentID"].GetValue<int>());
+            JsonObject? oSelectedCondiment = oCondiment;
+            JsonObject? oSelectedGroup = Utility.GetMenuNodeByID(oSelectedItem["vChildren"]!.AsArray(), oCondiment["vParentID"]!.GetValue<int>());
 
-            bool vIsMandatory = oSelectedGroup["vProps"]["vIsMandatory"].GetValue<bool>();
-            int vMaxSelect = oSelectedGroup["vProps"]["vMaxSelect"].GetValue<int>();
-            int vMinSelect = oSelectedCondiment["vProps"]["vMinSelect"].GetValue<int>();
-            bool vIsSelected = oSelectedCondiment["vProps"]["vSelected"].GetValue<bool>();
+            bool vIsMandatory = oSelectedGroup!["vProps"]!["vIsMandatory"]!.GetValue<bool>();
+            int vMaxSelect = oSelectedGroup["vProps"]!["vMaxSelect"]!.GetValue<int>();
+            int vMinSelect = oSelectedCondiment["vProps"]!["vMinSelect"]!.GetValue<int>();
+            bool vIsSelected = oSelectedCondiment["vProps"]!["vSelected"]!.GetValue<bool>();
 
             oSelectedCondiment["vQuantity"] = vMinSelect;
 
             if (vMaxSelect == 1)
             {
-                DeSelectCondiment(oSelectedGroup["vChildren"].AsArray());
+                DeSelectCondiment(oSelectedGroup["vChildren"]!.AsArray());
                 if (vIsMandatory)
                 {
-                    oSelectedCondiment["vProps"]["vSelected"] = true;
+                    oSelectedCondiment["vProps"]!["vSelected"] = true;
                 }
                 else
                 {
                     if (vIsSelected)
                     {
-                        oSelectedCondiment["vProps"]["vSelected"] = false;
+                        oSelectedCondiment["vProps"]!["vSelected"] = false;
                     }
                     else
                     {
-                        oSelectedCondiment["vProps"]["vSelected"] = true;
+                        oSelectedCondiment["vProps"]!["vSelected"] = true;
                     }
                 }
             }
             else if (vMaxSelect > 1)
             {
-                oSelectedCondiment["vProps"]["vSelected"] = !oSelectedCondiment["vProps"]["vSelected"].GetValue<bool>();
+                oSelectedCondiment["vProps"]!["vSelected"] = !oSelectedCondiment["vProps"]!["vSelected"]!.GetValue<bool>();
             }
 
             // if (oSelectedGroup["vProps"]["vMaxSelect"].GetValue<int>() == 1)
@@ -658,15 +605,15 @@
     {
         try
         {
-            foreach (JsonObject oGroup in pChildren)
+            foreach (JsonObject? oGroup in pChildren)
             {
-                oGroup["vProps"]["vSelected"] = false;
+                oGroup!["vProps"]!["vSelected"] = false;
 
-                foreach (JsonObject oCondiment in oGroup["vChildren"].AsArray())
+                foreach (JsonObject? oCondiment in oGroup!["vChildren"]!.AsArray())
                 {
-                    oCondiment["vProps"]["vSelected"] = false;
-                    oCondiment["vProps"]["vShow"] = false;
-                    DeSelectCondiment(oCondiment["vChildren"].AsArray());
+                    oCondiment!["vProps"]!["vSelected"] = false;
+                    oCondiment["vProps"]!["vShow"] = false;
+                    DeSelectCondiment(oCondiment!["vChildren"]!.AsArray());
                 }
             }
         }
@@ -681,9 +628,9 @@
     {
         int vSelectedCondiments = Utility.GetSelectedItemCondimentCount(oGroup);
 
-        if (oGroup["vProps"]["vIsMandatory"].GetValue<bool>())
+        if (oGroup["vProps"]!["vIsMandatory"]!.GetValue<bool>())
         {
-            int vMinRequired = oGroup["vProps"]["vMinSelect"].GetValue<int>();
+            int vMinRequired = oGroup["vProps"]!["vMinSelect"]!.GetValue<int>();
             return vSelectedCondiments >= vMinRequired;
         }
 

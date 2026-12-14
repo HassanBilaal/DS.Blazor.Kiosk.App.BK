@@ -17,7 +17,7 @@ namespace DS.Blazor.Kiosk.Data.Services
             _appParamService = appParamService;
         }
 
-        public async Task<string> PostJsonAsync(string pTargetUrl, object pJsonBody, object[]? pHeaders = null)
+        public async Task<string> PostJsonAsync(string pTargetUrl, object? pJsonBody, object[]? pHeaders = null)
         {
             try
             {

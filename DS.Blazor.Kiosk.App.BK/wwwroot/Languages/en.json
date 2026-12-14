@@ -17,6 +17,8 @@
   "Menu.lblDrink": "Drink",
   "Menu.ttlTotal": "Total",
   "Menu.ttlYourOrder": "Your order",
+  "Menu.msgItemAdded": "Item added to your order!",
+  "Menu.msgItemUpdated": "Item updated!",
 
   "Fiscalization.ttlFailedSTD": "Failed!",
   "Fiscalization.lblInvoiceSTD": "Standard invoice is being processed for fiscalization.",
@@ -70,5 +72,7 @@
   "Button.Retry": "Retry",
   "Button.PrintProofOfPayment": "Print Proof Of Payment",
   "Button.RetryCRNRefund": "Retry Credit Note",
-  "Button.RetryPayment": "Retry Payment"
+  "Button.RetryPayment": "Retry Payment",
+  "Network.msgFailed": "No internet! Please check your network settings.",
+  "Network.msgRestored": "Back online! Connection has been restored."
 }

@@ -39,13 +39,13 @@ namespace DS.Blazor.Kiosk.Data.Services
                 string vURL = $"{oSettings["POS.Pilot.BaseUrl"]}OnlineOrder/Create";
                 var oHeaders = new[]
                     {
-                        new { name = "ApiKey", value = oSettings["POS.Pilot.APIKey"].ToString() }
+                        new { name = "ApiKey", value = oSettings !["POS.Pilot.APIKey"] !.ToString() }
                     };
 
                 var oNow = DateTime.Now;
                 var vDateTime = oNow.ToString("yyyy-MM-dd HH:mm:ss");
-                int vOrderID = oBasket["OrderID"].GetValue<int>();
-                var vOrderAmount = (int)((oBasket["Basket"]["GrandTotal"]?.GetValue<decimal>()) * 100);
+                int vOrderID = oBasket["OrderID"]!.GetValue<int>();
+                var vOrderAmount = (int)((oBasket!["Basket"]!["GrandTotal"]!.GetValue<decimal>()) * 100);
 
                 var oBody = new JsonObject
                 {
@@ -106,17 +106,17 @@ namespace DS.Blazor.Kiosk.Data.Services
                 // Items
                 if (oBasket["Basket"]?["Items"] is JsonArray oItems)
                 {
-                    var oItemsArray = (JsonArray)oBody["items"];
+                    var oItemsArray = (JsonArray)oBody["items"]!;
 
                     foreach (var oItem in oItems)
                     {
                         var oNewItem = new JsonObject
                         {
-                            ["id"] = oItem["MenuItemKey"]?.GetValue<int>(),
+                            ["id"] = oItem!["MenuItemKey"]!.GetValue<int>(),
                             ["item"] = oItem["ItemName"]?.ToString(),
                             ["note"] = oItem["KitchenInstructions"]?.ToString(),
                             ["plu"] = oItem["POSItemCode"]?.ToString(),
-                            ["price"] = (int)((oItem["BasePrice"]?.GetValue<decimal>()) * 100),
+                            ["price"] = (int)((oItem!["BasePrice"]!.GetValue<decimal>()) * 100),
                             ["quantity"] = oItem["Quantity"]?.GetValue<int>() ?? 1,
                             ["options"] = new JsonArray()
                         };
@@ -127,17 +127,17 @@ namespace DS.Blazor.Kiosk.Data.Services
                             {
                                 var oOption = new JsonObject
                                 {
-                                    ["id"] = oAddOn["MenuItemKey"]?.GetValue<int>(),
-                                    ["item"] = oAddOn["ItemName"]?.ToString(),
-                                    ["plu"] = oAddOn["POSCode"]?.ToString(),
-                                    ["price"] = (int)((oAddOn["Price"]?.GetValue<decimal>()) * 100)
+                                    ["id"] = oAddOn!["MenuItemKey"]!.GetValue<int>(),
+                                    ["item"] = oAddOn["ItemName"]!.ToString(),
+                                    ["plu"] = oAddOn["POSCode"]!.ToString(),
+                                    ["price"] = (int)((oAddOn["Price"]!.GetValue<decimal>()) * 100)
                                 };
 
-                                ((JsonArray)oNewItem["options"]).Add(oOption);
+                                ((JsonArray)oNewItem["options"]!).Add(oOption);
                             }
                         }
 
-                        oItemsArray.Add(oNewItem);
+                        oItemsArray!.Add(oNewItem);
                     }
                 }
 
@@ -145,9 +145,9 @@ namespace DS.Blazor.Kiosk.Data.Services
                 string vResponse = await _relayService.PostJsonAsync(vURL, oBody, oHeaders);
                 _ = _logService.LogPostAsync(3, "PlaceOrder()", "Pilot POS", "RESPONSE: Pilot Order Placement", vResponse, _appParamService.vBasketID);
 
-                JsonObject oResponse = JsonNode.Parse(vResponse).AsObject();
+                JsonObject? oResponse = JsonNode.Parse(vResponse)!.AsObject();
 
-                if (!oResponse["Status"].GetValue<bool>() && oResponse["Code"].GetValue<int>() != 0)
+                if (!oResponse["Status"]!.GetValue<bool>() && oResponse["Code"]!.GetValue<int>() != 0)
                 {
                     throw new Exception($"Error Code: {oResponse["Code"]}, Message : {oResponse["Message"]}");
                 }

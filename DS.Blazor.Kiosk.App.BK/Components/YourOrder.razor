@@ -3,7 +3,8 @@
 @inject TranslationService TranslationService
 @inject IJSRuntime JSRuntime
 
-<div class="your-order-info @(vIsYourOrderShown ? "expanded":"")" @onclick="() => vIsYourOrderShown = !vIsYourOrderShown">
+@* <div class="your-order-info @(vIsYourOrderShown ? "expanded":"")" @onclick="() => vIsYourOrderShown = !vIsYourOrderShown"> *@
+<div class="your-order-info @(vIsYourOrderShown ? "expanded" : "") @(vBasketItemCount == 0 ? "empty" : "")" @onclick="ToggleYourOrder">
     <div class="your-order-count">
         <img src="images/bk/icon-your-order.png" />
         @(vBasketItemCount > 0 ? "Items" :"No item")
@@ -112,6 +113,7 @@
             await BasketService.UpdateItemQuantityAsync(eventArgs.pQuantity, eventArgs.pItemLocalID);
             oBasket = BasketService.GetBasket();
             LoadBasketAsync();
+            if (vBasketItemCount == 0) vIsYourOrderShown = false;
         }
         catch (Exception)
         {
@@ -133,6 +135,18 @@
         catch (Exception)
         {
             throw;
+        }
+    }
+
+    private void ToggleYourOrder()
+    {
+        if (vIsYourOrderShown)
+        {
+            vIsYourOrderShown = false;
+        }
+        else if (vBasketItemCount > 0)
+        {
+            vIsYourOrderShown = true;
         }
     }
 

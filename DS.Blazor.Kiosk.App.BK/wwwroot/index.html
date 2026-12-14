@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Burger King</title>
 
-    <!--<base href="/Kiosk.Plus.Blazor.App.BK.1045/" />-->
+    <!--<base href="/Kiosk.Plus.App.BK.1048/" />-->
     <base href="/" />
 
     <link href="Styles/bootstrap.min.css" rel="stylesheet" />
@@ -23,10 +23,14 @@
 </head>
     <body data-theme="Theme-BK">
         <div id="app">
-            <div class="d-flex flex-column align-items-center justify-content-center text-center vh-100">
-              <div class="spinner-border"></div>
-              <p class="caption mt-3">Please Wait</p>
+            <div class="loader-container">
+                <h2>Please wait<span class="text-secondary">...</span></h2>
+                <img src="images/bk/loader.svg" />
             </div>
+            <!--<div class="d-flex flex-column align-items-center justify-content-center text-center vh-100">
+                  <div class="spinner-border"></div>
+                  <p class="caption mt-3">Please Wait</p>
+            </div>-->
         </div>
     </body>
 </html>

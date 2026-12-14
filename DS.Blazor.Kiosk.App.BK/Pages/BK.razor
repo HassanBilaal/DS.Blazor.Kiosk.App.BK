@@ -43,14 +43,12 @@ else
         {
             TranslationService.OnChange += StateHasChanged;
             await TranslationService.SetLanguage(TranslationService.CurrentLanguage);
-            AppParamService.vAppVersion = 1045;
-            AppParamService.vClientID = 4;
-            AppParamService.vPackageID = 68; //68
-            AppParamService.vStoreID = 53;
-            AppParamService.vDeviceID = 29;
-
+            AppParamService.vClientID = 1;
+            AppParamService.vAppVersion = 1048;
+            // AppParamService.vPackageID = 68; //68
+            // AppParamService.vStoreID = 53;
+            // AppParamService.vDeviceID = 29;
             await Utility.InitializeAppAsync(JSRuntime, NavigationManager, AppParamService, SettingsService, MenuService, InactivityService);
-
             //oSettings = SettingsService.GetSettings();
 
         }

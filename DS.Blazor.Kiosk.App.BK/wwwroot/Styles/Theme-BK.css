@@ -222,6 +222,7 @@ body[data-theme="Theme-BK"] .start-section {
     padding-bottom: 2rem;
     padding-left: 1rem;
     padding-left: 1rem;
+    cursor: pointer;
 }
 
 body[data-theme="Theme-BK"] .start-section h2 {
@@ -1044,7 +1045,7 @@ body[data-theme="Theme-BK"] .card-option h5 {
 }
 body[data-theme="Theme-BK"] .card-option p {
     margin: 0;
-    line-height: 0;
+    /*line-height: 0;*/
     margin: .5rem 0;
     font-size: .95rem;
 }
@@ -1161,6 +1162,31 @@ body[data-theme="Theme-BK"] .section-error {
     margin: 0 auto;
     padding-top: 5rem;
     text-align: center;
+}
+
+/*#endregion*/
+/*#region Network Banner */
+
+.network-status-toast {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2000;
+    text-align: center;
+    animation: slideUp 0.3s ease-in-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 /*#endregion*/

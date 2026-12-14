@@ -10,7 +10,7 @@ namespace DS.Blazor.Kiosk.Data.Services
         private readonly HttpClient _httpClient;
         private readonly LogService _logService;
         private readonly AppParamService _appParamService;
-        private JsonObject oMenu;
+        private JsonObject? oMenu;
 
         public MenuService(HttpClient pHttpClient, AppParamService appParamService, LogService logService)
         {
@@ -28,7 +28,7 @@ namespace DS.Blazor.Kiosk.Data.Services
                 _ = _logService.LogPostAsync(3, "DownloadMenuAsync()", "Menu", "REQUEST: Download Menu", new { URL = vURL, Body = new { } }, _appParamService.vBasketID);
                 
                 string JsonResponse = await _httpClient.GetStringAsync(vURL);
-                oMenu = JsonNode.Parse(JsonResponse).AsObject();
+                oMenu = JsonNode.Parse(JsonResponse)!.AsObject();
 
                 _ = _logService.LogPostAsync(3, "DownloadMenuAsync()", "Menu", "RESPONSE: Download Menu", "Menu has been downloaded successfully.", _appParamService.vBasketID);
 
@@ -42,7 +42,7 @@ namespace DS.Blazor.Kiosk.Data.Services
 
         public JsonObject GetMenu()
         {
-            return oMenu;
+            return oMenu!;
         }
     }
 }

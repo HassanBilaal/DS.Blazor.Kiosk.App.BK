@@ -45,14 +45,14 @@ namespace DS.Blazor.Kiosk.Data.Services
                 string vResponse = await _relayService.PostJsonAsync(vURL, oBody);
                 _ = _logService.LogPostAsync(3, "PayTJAtPOS()", "Transaction Junction @ POS", "RESPONSE: TJ @ POS Payment", vResponse, _appParamService.vBasketID);
 
-                JsonObject oResponse = JsonNode.Parse(vResponse).AsObject();
-                if (oResponse["response_code"].ToString() != "0)" && oResponse["response_text"].ToString() != "Approved")
+                JsonObject? oResponse = JsonNode.Parse(vResponse)!.AsObject();
+                if (oResponse["response_code"]!.ToString() != "0)" && oResponse["response_text"]!.ToString() != "Approved")
                 {
-                    if (oResponse["response_code"].ToString() == "81" && oSettings["Payment.TJ.JunctionAtPOS.EnableReversal"].GetValue<bool>())
+                    if (oResponse["response_code"]!.ToString() == "81" && oSettings["Payment.TJ.JunctionAtPOS.EnableReversal"]!.GetValue<bool>())
                     {
                         string vRevelsalResponse = await ReversePaymentTJAtPOS(pReference, Utility.GenerateGuid());
-                        JsonObject oTJRevelsalResponse = JsonNode.Parse(vRevelsalResponse).AsObject();
-                        if (oTJRevelsalResponse["response_code"].ToString() != "00" && oTJRevelsalResponse["response_text"].ToString() != "Approved")
+                        JsonObject oTJRevelsalResponse = JsonNode.Parse(vRevelsalResponse)!.AsObject();
+                        if (oTJRevelsalResponse["response_code"]!.ToString() != "00" && oTJRevelsalResponse["response_text"]!.ToString() != "Approved")
                         {
                             _ = _logService.LogPostAsync(1, "ReversePaymentTJAtPOS()", "Transaction Junction @ POS", "ERROR: TJ @ POS Reverse Payment", oTJRevelsalResponse, _appParamService.vBasketID);
                         }

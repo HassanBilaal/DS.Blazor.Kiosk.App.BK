@@ -1,39 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
-
-  <!-- <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-
-    <BlazorCacheBootResources>false</BlazorCacheBootResources>
-  <BlazorEnableIntegrityChecks>false</BlazorEnableIntegrityChecks>
-  <EnableFingerprinting>false</EnableFingerprinting> 
-  <BlazorWebAssemblyEnableLinker>false</BlazorWebAssemblyEnableLinker> 
-  <DotNetWasmFromRuntimePack>true</DotNetWasmFromRuntimePack>
-
-    <BlazorWebAssemblyEnableLegacyRuntime>true</BlazorWebAssemblyEnableLegacyRuntime>
-
-    <InvariantGlobalization>true</InvariantGlobalization>
-
-    <UseCompressedStaticFiles>false</UseCompressedStaticFiles>
-    <WasmEnableRuntimeSingleFile>true</WasmEnableRuntimeSingleFile>
-
-  </PropertyGroup> -->
-
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-     <!--<ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
-    <WasmEnableBrowserFeatureDetection>true</WasmEnableBrowserFeatureDetection>
-    <WasmIncludeRuntime>true</WasmIncludeRuntime>
-    <WasmRuntimePackMode>Both</WasmRuntimePackMode>
-    <RunAOTCompilation>false</RunAOTCompilation>
-    <PublishTrimmed>false</PublishTrimmed>
-    <UseWebAssemblyRuntime>true</UseWebAssemblyRuntime>
-    <BlazorWebAssemblyEnableLinking>false</BlazorWebAssemblyEnableLinking> -->
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<BlazorEnableCompression>false</BlazorEnableCompression>
+	</PropertyGroup>
 
   <ItemGroup>
     <Content Remove="Components\CondimentSections.razor" />
@@ -51,8 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.15" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.15" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
 
     <!-- <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="7.0.41" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="7.0.41" PrivateAssets="all" /> -->
